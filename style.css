@@ -1,106 +1,13 @@
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #e9edef;
-}
-
-header {
-  background: #075e54;
-  color: white;
-  padding: 18px;
-  text-align: center;
-}
-
-header h1 {
-  margin: 0;
-}
-
-main {
-  max-width: 600px;
-  margin: 25px auto;
-  padding: 15px;
-}
-
-#auth, #chat {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-}
-
-form {
-  margin-bottom: 20px;
-}
-
-input {
-  width: 100%;
-  padding: 13px;
-  margin: 7px 0;
-  border: 1px solid #ccc;
-  border-radius: 7px;
-}
-
-button {
-  background: #075e54;
-  color: white;
-  border: none;
-  padding: 12px 18px;
-  border-radius: 7px;
-  cursor: pointer;
-}
-
-.chat-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-#messages {
-  height: 350px;
-  overflow-y: auto;
-  background: #f0f2f5;
-  padding: 12px;
-  margin: 15px 0;
-  border-radius: 8px;
-}
-
-.message {
-  background: #d9fdd3;
-  padding: 10px;
-  margin: 8px 0;
-  border-radius: 8px;
-  overflow-wrap: anywhere;
-}
-
-.message small {
-  display: block;
-  color: #555;
-  margin-bottom: 5px;
-}
-
-#messageForm {
-  display: flex;
-  gap: 8px;
-}
-
-#messageForm input {
-  flex: 1;
-  min-width: 0;
-}
-
-#messageForm button {
-  margin-top: 7px;
-}
-
-#status {
-  text-align: center;
-  color: #075e54;
-}
-
-[hidden] {
-  display: none !important;
-}
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background: #111b21; color: white; margin: 0; display: flex; flex-direction: column; align-items: center; }
+header { background: #202c33; width: 100%; text-align: center; padding: 15px; }
+header h1 { color: #00a884; margin: 0; }
+main { width: 100%; max-width: 400px; padding: 15px; }
+form { background: #202c33; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+input { width: 100%; padding: 11px; margin: 8px 0; border: none; border-radius: 8px; background: #2a3942; color: white; outline: none; }
+button { width: 100%; padding: 11px; background: #00a884; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; }
+#messages { height: 300px; overflow-y: auto; background: #0b141a; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+.msg { background: #202c33; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+#status { color: #ffb703; text-align: center; }
+.chat-header { display: flex; justify-content: space-between; align-items: center; }
+.chat-header button { width: auto; padding: 8px 15px; background: #ff4444; }
