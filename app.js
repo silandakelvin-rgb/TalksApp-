@@ -21,23 +21,43 @@ const authSection = document.getElementById("auth");
 const chatSection = document.getElementById("chat");
 const messagesEl = document.getElementById("messages");
 
-function showStatus(msg){ statusEl.textContent = msg; }
+function showStatus(msg){
+  statusEl.textContent = msg;
+  console.log(msg);
+}
 
+showStatus("✅ TalkSaap imeunganishwa na Firebase!");
+
+// JISAJILI
 document.getElementById("registerForm").addEventListener("submit", async (e)=>{
   e.preventDefault();
-  const email = document.getElementById("regEmail").value;
+  const email = document.getElementById("regEmail").value.trim();
   const pass = document.getElementById("regPassword").value;
-  showStatus("Najaribu kukusajili...");
-  try{ await createUserWithEmailAndPassword(auth, email, pass); showStatus("Umejisajili! Karibu TalkSaap ✅"); }
-  catch(err){ showStatus("Hitilafu: " + err.message); }
+  showStatus("⏳ Najaribu kukusajili...");
+  try{
+    await createUserWithEmailAndPassword(auth, email, pass);
+    showStatus("✅ Umejisajili! Karibu TalkSaap");
+    alert("Umejisajili! Karibu TalkSaap ✅");
+  }catch(err){
+    showStatus("❌ Hitilafu: " + err.message);
+    alert("Hitilafu: " + err.message);
+  }
 });
 
+// INGIA
 document.getElementById("loginForm").addEventListener("submit", async (e)=>{
   e.preventDefault();
-  const email = document.getElementById("loginEmail").value;
+  const email = document.getElementById("loginEmail").value.trim();
   const pass = document.getElementById("loginPassword").value;
-  try{ await signInWithEmailAndPassword(auth, email, pass); showStatus("Umeingia! ✅"); }
-  catch(err){ showStatus("Hitilafu: " + err.message); }
+  showStatus("⏳ Najaribu kukuingiza...");
+  try{
+    await signInWithEmailAndPassword(auth, email, pass);
+    showStatus("✅ Umeingia!");
+    alert("Umeingia! ✅");
+  }catch(err){
+    showStatus("❌ Hitilafu: " + err.message);
+    alert("Hitilafu: " + err.message);
+  }
 });
 
 document.getElementById("logoutBtn").addEventListener("click", ()=> signOut(auth));
@@ -46,18 +66,23 @@ document.getElementById("messageForm").addEventListener("submit", async (e)=>{
   e.preventDefault();
   const input = document.getElementById("messageInput");
   if(!input.value.trim()) return;
-  await addDoc(collection(db, "messages"), {
-    text: input.value,
-    email: auth.currentUser.email,
-    createdAt: serverTimestamp()
-  });
-  input.value = "";
+  try{
+    await addDoc(collection(db, "messages"), {
+      text: input.value,
+      email: auth.currentUser.email,
+      createdAt: serverTimestamp()
+    });
+    input.value = "";
+  }catch(err){
+    alert("Imeshindwa kutuma: " + err.message);
+  }
 });
 
 onAuthStateChanged(auth, (user)=>{
   if(user){
     authSection.hidden = true;
     chatSection.hidden = false;
+    showStatus("Umeingia kama: " + user.email);
     const q = query(collection(db, "messages"), orderBy("createdAt"));
     onSnapshot(q, (snap)=>{
       messagesEl.innerHTML = "";
@@ -68,6 +93,8 @@ onAuthStateChanged(auth, (user)=>{
         div.innerHTML = "<b>"+m.email+"</b><br>"+m.text;
         messagesEl.appendChild(div);
       });
+    }, (err)=>{
+      alert("Kosa la kupakia ujumbe: " + err.message);
     });
   } else {
     authSection.hidden = false;
