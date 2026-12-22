@@ -1,13 +1,23 @@
-* { box-sizing: border-box; font-family: Arial, sans-serif; }
-body { background: #111b21; color: white; margin: 0; display: flex; flex-direction: column; align-items: center; }
-header { background: #202c33; width: 100%; text-align: center; padding: 15px; }
-header h1 { color: #00a884; margin: 0; }
+* { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+body { background: #111b21; color: white; margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+header { background: #202c33; width: 100%; text-align: center; padding: 15px; position: sticky; top: 0; }
+header h1 { color: #00a884; margin: 0; font-size: 26px; }
+header p { color: #8696a0; margin: 5px 0 0; font-size: 13px; }
 main { width: 100%; max-width: 400px; padding: 15px; }
-form { background: #202c33; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
-input { width: 100%; padding: 11px; margin: 8px 0; border: none; border-radius: 8px; background: #2a3942; color: white; outline: none; }
-button { width: 100%; padding: 11px; background: #00a884; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; }
-#messages { height: 300px; overflow-y: auto; background: #0b141a; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
-.msg { background: #202c33; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
-#status { color: #ffb703; text-align: center; }
-.chat-header { display: flex; justify-content: space-between; align-items: center; }
-.chat-header button { width: auto; padding: 8px 15px; background: #ff4444; }
+h2 { font-size: 18px; margin-bottom: 10px; }
+h3 { font-size: 15px; color: #00a884; margin: 0 0 5px; }
+form { background: #202c33; padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+input { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 8px; background: #2a3942; color: white; outline: none; font-size: 15px; }
+input:focus { outline: 2px solid #00a884; }
+button { width: 100%; padding: 12px; background: #00a884; border: none; border-radius: 8px; color: white; font-weight: bold; font-size: 15px; cursor: pointer; }
+button:active { background: #008f71; }
+#status { background: #ffb703; color: #000; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 14px; margin-bottom: 15px; }
+#messages { height: 350px; overflow-y: auto; background: #0b141a; padding: 10px; border-radius: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.msg { background: #202c33; padding: 10px 12px; border-radius: 10px; font-size: 14px; max-width: 85%; word-wrap: break-word; }
+.msg b { color: #00a884; font-size: 12px; }
+.chat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.chat-header h2 { margin: 0; }
+.chat-header button { width: auto; padding: 8px 16px; background: #ff4444; }
+#messageForm { display: flex; gap: 8px; background: transparent; padding: 0; }
+#messageForm input { flex: 1; border-radius: 20px; }
+#messageForm button { width: 60px; border-radius: 20px; }
