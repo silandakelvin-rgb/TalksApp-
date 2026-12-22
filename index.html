@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalkSaap</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Arial} body{background:#000;margin:0;display:flex;justify-content:center} .app{width:400px;max-width:100%;height:100vh;background:#0b141a;color:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#login-screen{padding:15px;overflow-y:auto} #auth form{background:#202c33;padding:15px;border-radius:12px;margin-bottom:15px} input{width:100%;padding:12px;margin:8px 0;border:none;border-radius:8px;background:#2a3942;color:#fff;outline:none} button{width:100%;padding:12px;background:#00a884;border:none;border-radius:8px;color:#fff;font-weight:bold;cursor:pointer}
+.wa-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px} .wa-header h1{font-size:26px;margin:0} .wa-icons span{font-size:22px;margin-left:18px}
+.wa-search{background:#2a3942;margin:5px 16px;padding:10px 14px;border-radius:25px;display:flex;gap:10px} .wa-search input{background:none;border:none;outline:none;color:#fff;flex:1;margin:0;padding:0}
+.wa-filters{display:flex;gap:8px;padding:10px 16px;overflow-x:auto} .wa-filters button{width:auto;background:#2a3942;color:#d9fdd3;padding:7px 14px;border-radius:20px;white-space:nowrap;font-size:13px} .wa-filters .active{background:#00a884;color:#0b141a}
+.wa-chat{display:flex;padding:12px 16px;cursor:pointer} .wa-chat img{width:50px;height:50px;border-radius:50%} .wa-chat-info{margin-left:12px;flex:1;border-bottom:1px solid #222d34;padding-bottom:10px} .wa-top{display:flex;justify-content:space-between} .wa-time{font-size:12px;color:#00a884} .wa-msg{font-size:13px;color:#8696a0} .wa-badge{background:#00a884;color:#0b141a;font-size:12px;padding:3px 8px;border-radius:50%;font-weight:bold}
+.wa-chat-header{background:#202c33;padding:10px;display:flex;align-items:center} .wa-chat-header img{width:38px;height:38px;border-radius:50%;margin-left:10px}
+#messages{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:300px} .msg{background:#202c33;padding:8px 12px;border-radius:8px;max-width:80%;font-size:14px} .msg b{font-size:11px;color:#00a884}
+#messageForm{display:flex;gap:8px;padding:8px;background:#202c33} #messageForm input{flex:1;border-radius:20px} #messageForm button{width:45px;border-radius:50%;font-size:18px;padding:0}
+.wa-fab{position:absolute;bottom:85px;right:16px;background:#00a884;width:55px;height:55px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;z-index:10}
+.wa-nav{display:flex;background:#0b141a;border-top:1px solid #222d34;padding:8px 0} .nav-item{flex:1;text-align:center;font-size:22px;color:#8696a0} .nav-item p{font-size:12px;margin:2px 0 0} .nav-item.active{color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="login-screen">
+    <h1 style="color:#00a884;font-size:32px;margin-top:40px;text-align:center">TalkSaap</h1>
+    <p style="text-align:center;color:#8696a0">Connect with everyone</p>
+    <p id="status" style="background:#ffb703;color:#000;padding:10px;border-radius:8px;text-align:center;font-weight:bold;margin:15px">⏳ Inajiandaa...</p>
+    <div id="auth">
+      <form id="registerForm"><h3 style="color:#00a884">Jisajili</h3><input id="regEmail" type="email" placeholder="Email yako" required><input id="regPassword" type="password" placeholder="Password (6+)" required><button type="submit">Jisajili</button></form>
+      <form id="loginForm"><h3 style="color:#00a884">Ingia</h3><input id="loginEmail" type="email" placeholder="Email yako" required><input id="loginPassword" type="password" placeholder="Password" required><button type="submit">Ingia</button></form>
+    </div>
+  </div>
+  <div id="main-app" style="display:none;flex-direction:column;flex:1">
+    <div class="wa-header"><h1>TalkSaap</h1><div class="wa-icons"><span>📷</span><span onclick="doLogout()">🚪</span></div></div>
+    <div class="wa-search"><span>🔍</span><input placeholder="Ask Meta AI or Search"></div>
+    <div class="wa-filters"><button class="active">All</button><button>Unread 4</button><button>Favourites</button><button>Groups 3</button></div>
+    <div id="chat-list">
+      <div class="wa-chat" onclick="openGroupChat()"><img src="https://i.pravatar.cc/100?img=32"><div class="wa-chat-info"><div class="wa-top"><b>TalkSaap Group 🌍</b><span class="wa-time">Sasa</span></div><div class="wa-top"><span class="wa-msg">Bonyeza kuingia kwenye group...</span><span class="wa-badge">3</span></div></div></div>
+      <div class="wa-chat" onclick="openGroupChat()"><img src="https://i.pravatar.cc/100?img=12"><div class="wa-chat-info"><div class="wa-top"><b>Mama Ntilie - Mbeya</b><span class="wa-time">13:00</span></div><div class="wa-top"><span class="wa-msg">Mchele umefika!</span><span class="wa-badge">2</span></div></div></div>
+    </div>
+    <div id="chat-window" style="display:none;flex-direction:column;flex:1">
+      <div class="wa-chat-header"><span onclick="closeChat()" style="cursor:pointer;font-size:22px">←</span><img src="https://i.pravatar.cc/100?img=32"><div style="flex:1;margin-left:10px"><b>TalkSaap Group 🌍</b><p style="font-size:12px;color:#8696a0;margin:0">Watu wote, online</p></div><span>📹</span><span style="margin-left:15px">📞</span></div>
+      <div id="messages"></div>
+      <form id="messageForm"><input id="messageInput" placeholder="Message..." required><button type="submit">➤</button></form>
+    </div>
+    <div class="wa-fab">💬</div>
+    <div class="wa-nav"><div class="nav-item active"><span>💬</span><p>Chats</p></div><div class="nav-item"><span>⭕</span><p>Updates</p></div><div class="nav-item"><span>👥</span><p>Communities</p></div><div class="nav-item"><span>📞</span><p>Calls</p></div></div>
+  </div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks", authDomain: "talksapp-de102.firebaseapp.com", projectId: "talksapp-de102", storageBucket: "talksapp-de102.firebasestorage.app", messagingSenderId: "177186542997", appId: "1:177186542997:web:223b90aec7b2d7de11d29c" };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const statusEl = document.getElementById("status");
+statusEl.textContent = "✅ Imeunganishwa! Jisajili au Ingia";
+document.getElementById("registerForm").addEventListener("submit", async(e)=>{ e.preventDefault(); try{ await createUserWithEmailAndPassword(auth, document.getElementById("regEmail").value.trim(), document.getElementById("regPassword").value); alert("Umejisajili! ✅"); }catch(err){ alert("Hitilafu: "+err.message); }});
+document.getElementById("loginForm").addEventListener("submit", async(e)=>{ e.preventDefault(); try{ await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value); alert("Umeingia! ✅"); }catch(err){ alert("Hitilafu: "+err.message); }});
+window.doLogout = ()=> signOut(auth);
+document.getElementById("messageForm").addEventListener("submit", async(e)=>{ e.preventDefault(); const input=document.getElementById("messageInput"); if(!input.value.trim()) return; await addDoc(collection(db,"messages"),{text:input.value,email:auth.currentUser.email,createdAt:serverTimestamp()}); input.value=""; });
+window.openGroupChat = function(){ document.getElementById("chat-list").style.display="none"; document.querySelector(".wa-filters").style.display="none"; document.querySelector(".wa-search").style.display="none"; let w=document.getElementById("chat-window"); w.style.display="flex"; };
+window.closeChat = function(){ document.getElementById("chat-window").style.display="none"; document.getElementById("chat-list").style.display="block"; document.querySelector(".wa-filters").style.display="flex"; document.querySelector(".wa-search").style.display="flex"; };
+onAuthStateChanged(auth,(user)=>{
+  if(user){ document.getElementById("login-screen").style.display="none"; document.getElementById("main-app").style.display="flex";
+    const q=query(collection(db,"messages"),orderBy("createdAt"));
+    onSnapshot(q,(snap)=>{ let box=document.getElementById("messages"); box.innerHTML=""; snap.forEach(doc=>{ let m=doc.data(); let d=document.createElement("div"); d.className="msg"; d.innerHTML="<b>"+m.email+"</b><br>"+m.text; box.appendChild(d); }); box.scrollTop=box.scrollHeight; });
+  } else { document.getElementById("login-screen").style.display="block"; document.getElementById("main-app").style.display="none"; }
+});
+</script>
+</body>
+</html>
