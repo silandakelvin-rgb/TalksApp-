@@ -11,7 +11,27 @@ const firebaseConfig = {
   messagingSenderId: "WEKA_SENDER_ID_HAPA",
   appId: "WEKA_APP_ID_HAPA"
 };
-// ==========================================================================================
+// // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks",
+  authDomain: "talksapp-de102.firebaseapp.com",
+  projectId: "talksapp-de102",
+  storageBucket: "talksapp-de102.firebasestorage.app",
+  messagingSenderId: "177186542997",
+  appId: "1:177186542997:web:223b90aec7b2d7de11d29c",
+  measurementId: "G-PJZP7GT92H"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);==========================================================================================
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
