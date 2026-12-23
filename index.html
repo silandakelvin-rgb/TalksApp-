@@ -7,16 +7,19 @@
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Arial} body{background:#000;margin:0;display:flex;justify-content:center} .app{width:400px;max-width:100%;height:100vh;background:#0b141a;color:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
 #login-screen{padding:15px;overflow-y:auto} #auth form{background:#202c33;padding:15px;border-radius:12px;margin-bottom:15px} input{width:100%;padding:12px;margin:8px 0;border:none;border-radius:8px;background:#2a3942;color:#fff;outline:none} button{width:100%;padding:12px;background:#00a884;border:none;border-radius:8px;color:#fff;font-weight:bold;cursor:pointer}
-.wa-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px} .wa-header h1{font-size:26px;margin:0} .wa-icons span{font-size:22px;margin-left:18px}
+.wa-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px} .wa-header h1{font-size:26px;margin:0} .wa-icons{display:flex;align-items:center;gap:16px;font-size:22px}
+#myProfile{width:38px;height:38px;border-radius:50%;object-fit:cover;cursor:pointer;border:2px solid #00a884;background:#00a884}
 .wa-search{background:#2a3942;margin:5px 16px;padding:10px 14px;border-radius:25px;display:flex;gap:10px} .wa-search input{background:none;border:none;outline:none;color:#fff;flex:1;margin:0;padding:0}
 .wa-filters{display:flex;gap:8px;padding:10px 16px;overflow-x:auto} .wa-filters button{width:auto;background:#2a3942;color:#d9fdd3;padding:7px 14px;border-radius:20px;white-space:nowrap;font-size:13px} .wa-filters .active{background:#00a884;color:#0b141a}
-.wa-chat{display:flex;padding:12px 16px;cursor:pointer} .wa-chat img{width:50px;height:50px;border-radius:50%} .wa-chat-info{margin-left:12px;flex:1;border-bottom:1px solid #222d34;padding-bottom:10px} .wa-top{display:flex;justify-content:space-between} .wa-time{font-size:12px;color:#00a884} .wa-msg{font-size:13px;color:#8696a0} .wa-badge{background:#00a884;color:#0b141a;font-size:12px;padding:3px 8px;border-radius:50%;font-weight:bold}
-.wa-chat-header{background:#202c33;padding:10px;display:flex;align-items:center} .wa-chat-header img{width:38px;height:38px;border-radius:50%;margin-left:10px}
+.wa-chat{display:flex;padding:12px 16px;cursor:pointer} .wa-chat img{width:50px;height:50px;border-radius:50%;object-fit:cover} .wa-chat-info{margin-left:12px;flex:1;border-bottom:1px solid #222d34;padding-bottom:10px} .wa-top{display:flex;justify-content:space-between} .wa-time{font-size:12px;color:#00a884} .wa-msg{font-size:13px;color:#8696a0} .wa-badge{background:#00a884;color:#0b141a;font-size:12px;padding:3px 8px;border-radius:50%;font-weight:bold}
+.wa-chat-header{background:#202c33;padding:10px;display:flex;align-items:center} .wa-chat-header img{width:38px;height:38px;border-radius:50%;margin-left:10px;object-fit:cover}
 #messages{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:300px}
-.msg{background:#202c33;padding:8px 12px;border-radius:8px;max-width:80%;font-size:14px;align-self:flex-start}
+.msg{background:#202c33;padding:8px 12px 5px;border-radius:8px;max-width:80%;font-size:14px;align-self:flex-start;min-width:90px}
 .msg.me{background:#005c4b;align-self:flex-end}
-.msg b{font-size:11px;color:#00a884}
-.msg.me b{color:#25d366}
+.msg b{font-size:11px;color:#00a884} .msg.me b{color:#25d366}
+.msg-time{font-size:10px;color:#8696a0;text-align:right;margin-top:3px}
+.msg.me .msg-time{color:#a7c9be}
+.ticks{color:#53bdeb;font-size:11px;letter-spacing:-3px;margin-left:4px}
 #messageForm{display:flex;gap:8px;padding:8px;background:#202c33} #messageForm input{flex:1;border-radius:20px} #messageForm button{width:45px;border-radius:50%;font-size:18px;padding:0}
 .wa-fab{position:absolute;bottom:85px;right:16px;background:#00a884;width:55px;height:55px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;z-index:10}
 .wa-nav{display:flex;background:#0b141a;border-top:1px solid #222d34;padding:8px 0} .nav-item{flex:1;text-align:center;font-size:22px;color:#8696a0} .nav-item p{font-size:12px;margin:2px 0 0} .nav-item.active{color:#fff}
@@ -34,7 +37,8 @@
     </div>
   </div>
   <div id="main-app" style="display:none;flex-direction:column;flex:1">
-    <div class="wa-header"><h1>TalkSaap</h1><div class="wa-icons"><span>📷</span><span onclick="doLogout()">🚪</span></div></div>
+    <div class="wa-header"><h1>TalkSaap</h1><div class="wa-icons"><span>📷</span><img id="myProfile" title="Bonyeza kubadili picha" src="https://i.pravatar.cc/100?img=11"><span onclick="doLogout()">🚪</span></div></div>
+    <input type="file" id="profileInput" accept="image/*" style="display:none">
     <div class="wa-search"><span>🔍</span><input placeholder="Ask Meta AI or Search"></div>
     <div class="wa-filters"><button class="active">All</button><button>Unread 4</button><button>Favourites</button><button>Groups 3</button></div>
     <div id="chat-list">
@@ -66,6 +70,25 @@ function getName(email){
   let name = email.split("@")[0].replace(/[0-9._-]/g," ");
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
+function formatTime(ts){
+  if(!ts || !ts.toDate) return "sasa hivi";
+  let d = ts.toDate();
+  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+
+// PROFILE PIC
+const myProfile = document.getElementById("myProfile");
+const profileInput = document.getElementById("profileInput");
+let savedPic = localStorage.getItem("talksaap_profile");
+if(savedPic) myProfile.src = savedPic;
+myProfile.addEventListener("click", ()=> profileInput.click());
+profileInput.addEventListener("change", ()=>{
+  let file = profileInput.files[0];
+  if(!file) return;
+  let reader = new FileReader();
+  reader.onload = (e)=>{ myProfile.src = e.target.result; localStorage.setItem("talksaap_profile", e.target.result); alert("Picha yako imewekwa! ✅"); };
+  reader.readAsDataURL(file);
+});
 
 document.getElementById("registerForm").addEventListener("submit", async(e)=>{ e.preventDefault(); try{ await createUserWithEmailAndPassword(auth, document.getElementById("regEmail").value.trim(), document.getElementById("regPassword").value); alert("Umejisajili! ✅"); }catch(err){ alert("Hitilafu: "+err.message); }});
 document.getElementById("loginForm").addEventListener("submit", async(e)=>{ e.preventDefault(); try{ await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value); alert("Umeingia! ✅"); }catch(err){ alert("Hitilafu: "+err.message); }});
@@ -76,7 +99,7 @@ window.closeChat = function(){ document.getElementById("chat-window").style.disp
 onAuthStateChanged(auth,(user)=>{
   if(user){ document.getElementById("login-screen").style.display="none"; document.getElementById("main-app").style.display="flex";
     const q=query(collection(db,"messages"),orderBy("createdAt"));
-    onSnapshot(q,(snap)=>{ let box=document.getElementById("messages"); box.innerHTML=""; snap.forEach(doc=>{ let m=doc.data(); let d=document.createElement("div"); d.className = (m.email===user.email) ? "msg me" : "msg"; d.innerHTML="<b>"+getName(m.email)+"</b><br>"+m.text; box.appendChild(d); }); box.scrollTop=box.scrollHeight; });
+    onSnapshot(q,(snap)=>{ let box=document.getElementById("messages"); box.innerHTML=""; snap.forEach(doc=>{ let m=doc.data(); let isMe = (m.email===user.email); let d=document.createElement("div"); d.className = isMe ? "msg me" : "msg"; d.innerHTML="<b>"+getName(m.email)+"</b><br>"+m.text+"<div class='msg-time'>"+formatTime(m.createdAt)+(isMe ? "<span class='ticks'>✓✓</span>" : "")+"</div>"; box.appendChild(d); }); box.scrollTop=box.scrollHeight; });
   } else { document.getElementById("login-screen").style.display="block"; document.getElementById("main-app").style.display="none"; }
 });
 </script>
