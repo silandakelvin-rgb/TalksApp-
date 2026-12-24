@@ -62,3 +62,63 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 <input id="text" placeholder="Andika ujumbe...">
 <button onclick="sendMsg()">➤</button>
 </div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,where,doc,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyDLnD40_bju1RCIEct1S7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"1082936197607",appId:"1:1082936197607:web:4bda7cd7dcbd2ba4f8ba3d",measurementId:"G-2V6M2E8VHN"};
+const app=initializeApp(cfg);
+const auth=getAuth(app),db=getFirestore(app);
+let me=null,chat="group",unsub=null;
+const $=id=>document.getElementById(id);
+const name=e=>e.split("@")[0];
+$("status").textContent="✅ Imeunganishwa!";
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};
+window.register=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);alert("Umejisajili!")}catch(e){alert(e.message)}};
+window.logout=()=>signOut(auth);
+window.sendMsg=async()=>{
+let t=$("text").value.trim();if(!t||!me)return;$("text").value="";
+if(chat=="group")await addDoc(collection(db,"messages"),{text:t,email:me.email,createdAt:serverTimestamp()});
+else await addDoc(collection(db,"privateMessages"),{text:t,email:me.email,chatId:[me.email,chat].sort().join("_"),createdAt:serverTimestamp()});
+};
+function render(docs){
+$("msgs").innerHTML="";
+docs.forEach(m=>{
+let d=document.createElement("div");
+d.className="msg "+(m.email==me.email?"me":"other");
+let tm=m.createdAt?new Date(m.createdAt.seconds*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+d.innerHTML="<div class='name'>"+name(m.email)+"</div>"+m.text+"<div class='time'>"+tm+"</div>";
+$("msgs").appendChild(d);
+});
+$("msgs").scrollTop=$("msgs").scrollHeight;
+}
+function listen(){
+if(unsub)unsub();
+if(chat=="group"){
+unsub=onSnapshot(query(collection(db,"messages"),orderBy("createdAt")),s=>{let a=[];s.forEach(d=>a.push(d.data()));render(a)});
+}else{
+unsub=onSnapshot(query(collection(db,"privateMessages"),where("chatId","==",[me.email,chat].sort().join("_"))),s=>{let a=[];s.forEach(d=>a.push(d.data()));a.sort((x,y)=>(x.createdAt?.seconds||0)-(y.createdAt?.seconds||0));render(a)});
+}
+}
+function show(){$("main").style.display="none";$("win").style.display="flex";listen()}
+window.openGroup=()=>{chat="group";$("ctitle").textContent="TalkSaap Group 🌍";$("cav").textContent="🌍";show()};
+window.openPrivate=e=>{chat=e;$("ctitle").textContent=name(e);$("cav").textContent=name(e)[0].toUpperCase();show()};
+window.closeChat=()=>{$("win").style.display="none";$("main").style.display="flex"};
+onAuthStateChanged(auth,async u=>{
+me=u;
+if(u){
+$("login").style.display="none";$("main").style.display="flex";
+try{await setDoc(doc(db,"users",u.email),{email:u.email})}catch(e){}
+onSnapshot(collection(db,"users"),s=>{
+$("users").innerHTML="";let n=0;
+s.forEach(d=>{let x=d.data();if(x.email==u.email)return;n++;
+let div=document.createElement("div");div.className="chat";
+div.onclick=()=>openPrivate(x.email);
+div.innerHTML="<div class='av'>"+name(x.email)[0].toUpperCase()+"</div><div class='info'><b>"+name(x.email)+"</b><span>Bonyeza kuchat private...</span></div>";
+$("users").appendChild(div)});
+if(!n)$("users").innerHTML="<p style='padding:10px 16px;color:#8696a0'>Hakuna mtu mwingine bado</p>";
+});
+}else{$("login").style.display="block";$("main").style.display="none"}
+});
+</script>
+</body></html>
