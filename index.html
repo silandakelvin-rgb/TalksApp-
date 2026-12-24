@@ -206,4 +206,87 @@ window.openGroupChat = function(){
 // 6. PRIVATE CHAT
 window.openPrivateChat = function(email){
   currentChat = email;
- 
+    html += "<div class='msg-time'>"+formatTime(m.createdAt)+(isMe ? "<span class='ticks'>✓✓</span>" : "")+"</div>";
+    d.innerHTML = html;
+    box.appendChild(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+
+function listenMessages(){
+  if(unsubscribeMessages) unsubscribeMessages();
+  if(currentChat === "group"){
+    const q=query(collection(db,"messages"),orderBy("createdAt"));
+    unsubscribeMessages = onSnapshot(q,(snap)=>{
+      let docs=[]; snap.forEach(doc=>docs.push(doc.data())); renderMessages(docs);
+    });
+  } else {
+    const q=query(collection(db,"privateMessages"), where("chatId","==",chatIdFor(currentChat)));
+    unsubscribeMessages = onSnapshot(q,(snap)=>{
+      let docs=[]; snap.forEach(doc=>docs.push(doc.data()));
+      docs.sort((a,b)=>((a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)));
+      renderMessages(docs);
+    }, (err)=> alert("Kosa la private chat: "+err.message));
+  }
+}
+
+function showChatWindow(){
+  document.getElementById("chat-list").style.display="none";
+  document.querySelector(".wa-filters").style.display="none";
+  document.querySelector(".wa-search").style.display="none";
+  document.getElementById("fab").style.display="none";
+  document.getElementById("chat-window").style.display="flex";
+  listenMessages();
+}
+window.openGroupChat = function(){
+  currentChat = "group";
+  document.getElementById("chatTitle").textContent = "TalkSaap Group 🌍";
+  document.getElementById("chatSub").textContent = "Watu wote, online";
+  document.getElementById("chatAvatar").src = "https://i.pravatar.cc/100?img=32";
+  showChatWindow();
+};
+window.openPrivateChat = function(email){
+  currentChat = email;
+  document.getElementById("chatTitle").textContent = getName(email);
+  document.getElementById("chatSub").textContent = "online";
+  document.getElementById("chatAvatar").src = "https://i.pravatar.cc/100?u="+email;
+  showChatWindow();
+};
+window.closeChat = function(){
+  document.getElementById("chat-window").style.display="none";
+  document.getElementById("chat-list").style.display="block";
+  document.querySelector(".wa-filters").style.display="flex";
+  document.querySelector(".wa-search").style.display="flex";
+  document.getElementById("fab").style.display="flex";
+};
+
+onAuthStateChanged(auth, async (user)=>{
+  currentUser = user;
+  if(user){
+    document.getElementById("login-screen").style.display="none";
+    document.getElementById("main-app").style.display="flex";
+    try{ await setDoc(doc(db,"users",user.email), { email:user.email, name:getName(user.email), lastSeen:serverTimestamp() }); }catch(e){}
+    onSnapshot(collection(db,"users"), (snap)=>{
+      let list = document.getElementById("users-list");
+      list.innerHTML = "";
+      let count = 0;
+      snap.forEach(d=>{
+        let u = d.data();
+        if(u.email === user.email) return;
+        count++;
+        let div = document.createElement("div");
+        div.className = "wa-chat";
+        div.onclick = ()=> openPrivateChat(u.email);
+        div.innerHTML = "<div class='avatar-letter'>"+getName(u.email).charAt(0)+"</div><div class='wa-chat-info'><div class='wa-top'><b>"+getName(u.email)+"</b><span class='wa-time'>online</span></div><div class='wa-top'><span class='wa-msg'>Bonyeza kuchat private...</span></div></div>";
+        list.appendChild(div);
+      });
+      if(count===0) list.innerHTML = "<p style='padding:10px 16px;color:#8696a0;font-size:13px'>Hakuna mtu mwingine bado. Bonyeza juu umtumie rafiki link ajisajili!</p>";
+    });
+  } else {
+    document.getElementById("login-screen").style.display="block";
+    document.getElementById("main-app").style.display="none";
+  }
+});
+</script>
+</body>
+</html> 
