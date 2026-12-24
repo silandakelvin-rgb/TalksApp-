@@ -1,107 +1,67 @@
 <!DOCTYPE html>
-<html lang="sw">
-<head>
+<html lang="sw"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TalkSaap</title>
 <style>
-*{box-sizing:border-box;font-family:'Segoe UI',Arial} body{background:#000;margin:0;display:flex;justify-content:center} .app{width:400px;max-width:100%;height:100vh;background:#0b141a;color:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
-#login-screen{padding:15px;overflow-y:auto} #auth form{background:#202c33;padding:15px;border-radius:12px;margin-bottom:15px} input{width:100%;padding:12px;margin:8px 0;border:none;border-radius:8px;background:#2a3942;color:#fff;outline:none} button{width:100%;padding:12px;background:#00a884;border:none;border-radius:8px;color:#fff;font-weight:bold;cursor:pointer}
-.wa-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px} .wa-header h1{font-size:26px;margin:0} .wa-icons{display:flex;align-items:center;gap:16px;font-size:22px}
-#myProfile{width:38px;height:38px;border-radius:50%;object-fit:cover;cursor:pointer;border:2px solid #00a884;background:#00a884}
-.wa-search{background:#2a3942;margin:5px 16px;padding:10px 14px;border-radius:25px;display:flex;gap:10px} .wa-search input{background:none;border:none;outline:none;color:#fff;flex:1;margin:0;padding:0}
-.wa-filters{display:flex;gap:8px;padding:10px 16px;overflow-x:auto} .wa-filters button{width:auto;background:#2a3942;color:#d9fdd3;padding:7px 14px;border-radius:20px;white-space:nowrap;font-size:13px} .wa-filters .active{background:#00a884;color:#0b141a}
-.wa-chat{display:flex;padding:12px 16px;cursor:pointer} .wa-chat img{width:50px;height:50px;border-radius:50%;object-fit:cover} .wa-chat-info{margin-left:12px;flex:1;border-bottom:1px solid #222d34;padding-bottom:10px} .wa-top{display:flex;justify-content:space-between} .wa-time{font-size:12px;color:#00a884} .wa-msg{font-size:13px;color:#8696a0} .wa-badge{background:#00a884;color:#0b141a;font-size:12px;padding:3px 8px;border-radius:50%;font-weight:bold}
-.wa-chat-header{background:#202c33;padding:10px;display:flex;align-items:center} .wa-chat-header img{width:38px;height:38px;border-radius:50%;margin-left:10px;object-fit:cover}
-#messages{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:300px}
-.msg{background:#202c33;padding:8px 12px 5px;border-radius:8px;max-width:80%;font-size:14px;align-self:flex-start;min-width:90px}
-.msg.me{background:#005c4b;align-self:flex-end}
-.msg b{font-size:11px;color:#00a884} .msg.me b{color:#25d366}
-.msg-time{font-size:10px;color:#8696a0;text-align:right;margin-top:3px}
-.msg.me .msg-time{color:#a7c9be}
-.ticks{color:#53bdeb;font-size:11px;letter-spacing:-3px;margin-left:4px}
-#messageForm{display:flex;gap:8px;padding:8px;background:#202c33} #messageForm input{flex:1;border-radius:20px} #messageForm button{width:45px;border-radius:50%;font-size:18px;padding:0}
-.wa-fab{position:absolute;bottom:85px;right:16px;background:#00a884;width:55px;height:55px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;z-index:10}
-.wa-nav{display:flex;background:#0b141a;border-top:1px solid #222d34;padding:8px 0} .nav-item{flex:1;text-align:center;font-size:22px;color:#8696a0} .nav-item p{font-size:12px;margin:2px 0 0} .nav-item.active{color:#fff}
-</style>
-</head>
-<body>
-<div class="app">
-  <div id="login-screen">
-    <h1 style="color:#00a884;font-size:32px;margin-top:40px;text-align:center">TalkSaap</h1>
-    <p style="text-align:center;color:#8696a0">Connect with everyone</p>
-    <p id="status" style="background:#ffb703;color:#000;padding:10px;border-radius:8px;text-align:center;font-weight:bold;margin:15px">⏳ Inajiandaa...</p>
-    <div id="auth">
-      <form id="registerForm"><h3 style="color:#00a884">Jisajili</h3><input id="regEmail" type="email" placeholder="Email yako" required><input id="regPassword" type="password" placeholder="Password (6+)" required><button type="submit">Jisajili</button></form>
-      <form id="loginForm"><h3 style="color:#00a884">Ingia</h3><input id="loginEmail" type="email" placeholder="Email yako" required><input id="loginPassword" type="password" placeholder="Password" required><button type="submit">Ingia</button></form>
-    </div>
-  </div>
-  <div id="main-app" style="display:none;flex-direction:column;flex:1">
-    <div class="wa-header"><h1>TalkSaap</h1><div class="wa-icons"><span>📷</span><img id="myProfile" title="Bonyeza kubadili picha" src="https://i.pravatar.cc/100?img=11"><span onclick="doLogout()">🚪</span></div></div>
-    <input type="file" id="profileInput" accept="image/*" style="display:none">
-    <div class="wa-search"><span>🔍</span><input placeholder="Ask Meta AI or Search"></div>
-    <div class="wa-filters"><button class="active">All</button><button>Unread 4</button><button>Favourites</button><button>Groups 3</button></div>
-    <div id="chat-list">
-      <div class="wa-chat" onclick="openGroupChat()"><img src="https://i.pravatar.cc/100?img=32"><div class="wa-chat-info"><div class="wa-top"><b>TalkSaap Group 🌍</b><span class="wa-time">Sasa</span></div><div class="wa-top"><span class="wa-msg">Bonyeza kuingia kwenye group...</span><span class="wa-badge">3</span></div></div></div>
-      <div class="wa-chat" onclick="openGroupChat()"><img src="https://i.pravatar.cc/100?img=12"><div class="wa-chat-info"><div class="wa-top"><b>Mama Ntilie - Mbeya</b><span class="wa-time">13:00</span></div><div class="wa-top"><span class="wa-msg">Mchele umefika!</span><span class="wa-badge">2</span></div></div></div>
-    </div>
-    <div id="chat-window" style="display:none;flex-direction:column;flex:1">
-      <div class="wa-chat-header"><span onclick="closeChat()" style="cursor:pointer;font-size:22px">←</span><img src="https://i.pravatar.cc/100?img=32"><div style="flex:1;margin-left:10px"><b>TalkSaap Group 🌍</b><p style="font-size:12px;color:#8696a0;margin:0">Watu wote, online</p></div><span>📹</span><span style="margin-left:15px">📞</span></div>
-      <div id="messages"></div>
-      <form id="messageForm"><input id="messageInput" placeholder="Message..." required><button type="submit">➤</button></form>
-    </div>
-    <div class="wa-fab" id="fab">💬</div>
-    <div class="wa-nav"><div class="nav-item active"><span>💬</span><p>Chats</p></div><div class="nav-item"><span>⭕</span><p>Updates</p></div><div class="nav-item"><span>👥</span><p>Communities</p></div><div class="nav-item"><span>📞</span><p>Calls</p></div></div>
-  </div>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#111b21;color:#e9edef}
+#status{background:#00a884;color:#fff;text-align:center;padding:8px;font-size:13px}
+#login{padding:30px 20px;text-align:center}
+input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #2a3942;background:#202c33;color:#fff;font-size:16px}
+.btn{width:100%;padding:14px;margin:8px 0;border:0;border-radius:25px;background:#00a884;color:#fff;font-size:16px;font-weight:bold}
+.btn2{background:#202c33;color:#00a884;border:1px solid #00a884}
+#main{display:none;flex-direction:column;height:100vh}
+.top{background:#202c33;padding:14px 16px;font-size:20px;font-weight:bold;display:flex;justify-content:space-between}
+.top button{background:none;border:0;color:#00a884}
+#list{overflow-y:auto;flex:1}
+.sec{padding:12px 16px 4px;color:#00a884;font-size:12px;font-weight:bold}
+.chat{display:flex;gap:12px;padding:12px 16px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;flex-shrink:0}
+.info{flex:1}.info b{display:block}
+.info span{color:#8696a0;font-size:13px}
+#win{display:none;flex-direction:column;height:100vh}
+.chead{background:#202c33;padding:10px;display:flex;align-items:center;gap:10px}
+.chead button{background:none;border:0;color:#fff;font-size:20px}
+#msgs{flex:1;overflow-y:auto;padding:14px;background:#0b141a}
+.msg{max-width:78%;padding:8px 10px;border-radius:8px;margin:6px 0;background:#202c33;clear:both}
+.me{background:#005c4b;float:right}.other{float:left}
+.msg img{width:100%;border-radius:8px;display:block}
+.name{color:#00a884;font-size:12px;font-weight:bold}
+.time{color:#8696a0;font-size:10px;text-align:right}
+.bar{display:flex;gap:6px;padding:10px;background:#202c33;align-items:center}
+.bar input{flex:1;border-radius:25px;margin:0}
+.bar button{width:48px;height:48px;border-radius:50%;border:0;background:#00a884;color:#fff;font-size:18px;flex-shrink:0}
+.bar label{font-size:24px;padding:6px;cursor:pointer}
+</style></head><body>
+<div id="status">Inajiandaa...</div>
+<div id="login">
+<h1>💬 TalkSaap</h1><p>Ingia au jisajili</p>
+<input id="email" type="email" placeholder="Email yako">
+<input id="pass" type="password" placeholder="Password">
+<button class="btn" onclick="login()">INGIA</button>
+<button class="btn btn2" onclick="register()">JISAJILI</button>
 </div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-const firebaseConfig = { apiKey: "AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks", authDomain: "talksapp-de102.firebaseapp.com", projectId: "talksapp-de102", storageBucket: "talksapp-de102.firebasestorage.app", messagingSenderId: "177186542997", appId: "1:177186542997:web:223b90aec7b2d7de11d29c" };
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-document.getElementById("status").textContent = "✅ Imeunganishwa! Jisajili au Ingia";
-
-function getName(email){
-  if(!email) return "Mtu";
-  if(email.toLowerCase().includes("kelvin")) return "Kelvin";
-  let name = email.split("@")[0].replace(/[0-9._-]/g," ");
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
-function formatTime(ts){
-  if(!ts || !ts.toDate) return "sasa hivi";
-  let d = ts.toDate();
-  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
-}
-
-// PROFILE PIC
-const myProfile = document.getElementById("myProfile");
-const profileInput = document.getElementById("profileInput");
-let savedPic = localStorage.getItem("talksaap_profile");
-if(savedPic) myProfile.src = savedPic;
-myProfile.addEventListener("click", ()=> profileInput.click());
-profileInput.addEventListener("change", ()=>{
-  let file = profileInput.files[0];
-  if(!file) return;
-  let reader = new FileReader();
-  reader.onload = (e)=>{ myProfile.src = e.target.result; localStorage.setItem("talksaap_profile", e.target.result); alert("Picha yako imewekwa! ✅"); };
-  reader.readAsDataURL(file);
-});
-
-document.getElementById("registerForm").addEventListener("submit", async(e)=>{ e.preventDefault(); try{ await createUserWithEmailAndPassword(auth, document.getElementById("regEmail").value.trim(), document.getElementById("regPassword").value); alert("Umejisajili! ✅"); }catch(err){ alert("Hitilafu: "+err.message); }});
-document.getElementById("loginForm").addEventListener("submit", async(e)=>{ e.preventDefault(); try{ await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value); alert("Umeingia! ✅"); }catch(err){ alert("Hitilafu: "+err.message); }});
-window.doLogout = ()=> signOut(auth);
-document.getElementById("messageForm").addEventListener("submit", async(e)=>{ e.preventDefault(); const input=document.getElementById("messageInput"); if(!input.value.trim()) return; await addDoc(collection(db,"messages"),{text:input.value,email:auth.currentUser.email,createdAt:serverTimestamp()}); input.value=""; });
-window.openGroupChat = function(){ document.getElementById("chat-list").style.display="none"; document.querySelector(".wa-filters").style.display="none"; document.querySelector(".wa-search").style.display="none"; document.getElementById("fab").style.display="none"; document.getElementById("chat-window").style.display="flex"; };
-window.closeChat = function(){ document.getElementById("chat-window").style.display="none"; document.getElementById("chat-list").style.display="block"; document.querySelector(".wa-filters").style.display="flex"; document.querySelector(".wa-search").style.display="flex"; document.getElementById("fab").style.display="flex"; };
-onAuthStateChanged(auth,(user)=>{
-  if(user){ document.getElementById("login-screen").style.display="none"; document.getElementById("main-app").style.display="flex";
-    const q=query(collection(db,"messages"),orderBy("createdAt"));
-    onSnapshot(q,(snap)=>{ let box=document.getElementById("messages"); box.innerHTML=""; snap.forEach(doc=>{ let m=doc.data(); let isMe = (m.email===user.email); let d=document.createElement("div"); d.className = isMe ? "msg me" : "msg"; d.innerHTML="<b>"+getName(m.email)+"</b><br>"+m.text+"<div class='msg-time'>"+formatTime(m.createdAt)+(isMe ? "<span class='ticks'>✓✓</span>" : "")+"</div>"; box.appendChild(d); }); box.scrollTop=box.scrollHeight; });
-  } else { document.getElementById("login-screen").style.display="block"; document.getElementById("main-app").style.display="none"; }
-});
-</script>
-</body>
-</html>
+<div id="main">
+<div class="top">TalkSaap <button onclick="logout()">Toka</button></div>
+<div id="list">
+<div class="sec">GROUP</div>
+<div class="chat" onclick="openGroup()">
+<div class="av">🌍</div>
+<div class="info"><b>TalkSaap Group</b><span>Watu wote hapa</span></div>
+</div>
+<div class="sec">WATU - PRIVATE CHAT 👤</div>
+<div id="users"></div>
+</div></div>
+<div id="win">
+<div class="chead">
+<button onclick="closeChat()">←</button>
+<div class="av" id="cav">🌍</div>
+<div><b id="ctitle">Group</b><br><small>online</small></div>
+</div>
+<div id="msgs"></div>
+<div class="bar">
+<label>📷<input id="photo" type="file" accept="image/*" hidden onchange="sendPhoto(this)"></label>
+<input id="text" placeholder="Andika ujumbe...">
+<button onclick="sendMsg()">➤</button>
+</div></div>
