@@ -65,3 +65,76 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 <input id="text" placeholder="Andika ujumbe...">
 <button onclick="sendMsg()">➤</button>
 </div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,where,doc,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyDLnD40_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"};
+const app=initializeApp(cfg);
+const auth=getAuth(app),db=getFirestore(app);
+let me=null,chat="group",unsub=null;
+const $=id=>document.getElementById(id);
+const nm=e=>e.split("@")[0];
+$("status").textContent="✅ Imeunganishwa!";
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};
+window.register=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);alert("Umejisajili!")}catch(e){alert(e.message)}};
+window.logout=()=>signOut(auth);
+async function save(data){
+data.email=me.email;data.createdAt=serverTimestamp();
+if(chat=="group")await addDoc(collection(db,"messages"),data);
+else{data.chatId=[me.email,chat].sort().join("_");await addDoc(collection(db,"privateMessages"),data)}
+}
+window.sendMsg=async()=>{let t=$("text").value.trim();if(!t||!me)return;$("text").value="";await save({text:t})};
+window.sendPhoto=function(inp){
+let f=inp.files[0];if(!f||!me)return;
+let img=new Image();
+img.onload=async()=>{
+let c=document.createElement("canvas");
+let s=Math.min(1,700/img.width);
+c.width=img.width*s;c.height=img.height*s;
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+await save({text:"",image:c.toDataURL("image/jpeg",0.6)});
+};
+img.src=URL.createObjectURL(f);
+};
+function render(docs){
+$("msgs").innerHTML="";
+docs.forEach(m=>{
+let d=document.createElement("div");
+d.className="msg "+(m.email==me.email?"me":"other");
+let tm=m.createdAt?new Date(m.createdAt.seconds*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+d.innerHTML="<div class='name'>"+nm(m.email)+"</div>"+(m.image?"<img src='"+m.image+"'>":"")+(m.text||"")+"<div class='time'>"+tm+"</div>";
+$("msgs").appendChild(d);
+});
+$("msgs").scrollTop=$("msgs").scrollHeight;
+}
+function listen(){
+if(unsub)unsub();
+if(chat=="group"){
+unsub=onSnapshot(query(collection(db,"messages"),orderBy("createdAt")),s=>{let a=[];s.forEach(d=>a.push(d.data()));render(a)});
+}else{
+unsub=onSnapshot(query(collection(db,"privateMessages"),where("chatId","==",[me.email,chat].sort().join("_"))),s=>{let a=[];s.forEach(d=>a.push(d.data()));a.sort((x,y)=>(x.createdAt?.seconds||0)-(y.createdAt?.seconds||0));render(a)});
+}
+}
+function show(){$("main").style.display="none";$("win").style.display="flex";listen()}
+window.openGroup=()=>{chat="group";$("ctitle").textContent="TalkSaap Group 🌍";$("cav").textContent="🌍";show()};
+window.openPrivate=e=>{chat=e;$("ctitle").textContent=nm(e);$("cav").textContent=nm(e)[0].toUpperCase();show()};
+window.closeChat=()=>{$("win").style.display="none";$("main").style.display="flex"};
+onAuthStateChanged(auth,async u=>{
+me=u;
+if(u){
+$("login").style.display="none";$("main").style.display="flex";
+try{await setDoc(doc(db,"users",u.email),{email:u.email})}catch(e){}
+onSnapshot(collection(db,"users"),s=>{
+$("users").innerHTML="";let n=0;
+s.forEach(d=>{let x=d.data();if(x.email==u.email)return;n++;
+let div=document.createElement("div");div.className="chat";
+div.onclick=()=>openPrivate(x.email);
+div.innerHTML="<div class='av'>"+nm(x.email)[0].toUpperCase()+"</div><div class='info'><b>"+nm(x.email)+"</b><span>Bonyeza kuchat private...</span></div>";
+$("users").appendChild(div)});
+if(!n)$("users").innerHTML="<p style='padding:10px 16px;color:#8696a0'>Hakuna mtu mwingine bado, mtumie rafiki link aingie</p>";
+});
+}else{$("login").style.display="block";$("main").style.display="none"}
+});
+</script>
+</body></html>
