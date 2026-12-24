@@ -69,7 +69,7 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,where,doc,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyDLnD40_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"};
+const cfg={apiKey:"AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"};
 const app=initializeApp(cfg);
 const auth=getAuth(app),db=getFirestore(app);
 let me=null,chat="group",unsub=null;
