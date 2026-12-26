@@ -40,6 +40,9 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 #local{width:110px;height:150px;object-fit:cover;position:absolute;top:50px;right:15px;border-radius:12px;border:2px solid #fff}
 #callName{font-size:22px;margin:15px}
 #endBtn{width:65px;height:65px;border-radius:50%;border:0;background:red;color:#fff;font-size:28px}
+#newGroup{display:none;padding:16px;background:#202c33;margin:10px;border-radius:12px}
+.pick{display:flex;align-items:center;gap:10px;padding:10px 0}
+.pick input{width:22px;height:22px;margin:0}
 </style></head><body>
 <div id="status">Inajiandaa...</div>
 <div id="login">
@@ -52,19 +55,23 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 <div id="main">
 <div class="top">TalkSaap <button onclick="logout()">Toka</button></div>
 <div id="list">
-<div class="sec">GROUP</div>
-<div class="chat" onclick="openGroup()">
-<div class="av">🌍</div>
-<div class="info"><b>TalkSaap Group</b><span>Watu wote hapa</span></div>
+<button class="btn" style="width:92%;margin:12px 4%" onclick="toggleNew()">➕ Tengeneza Group Langu</button>
+<div id="newGroup">
+<input id="gname" placeholder="Jina la group, mfano Familia">
+<p>Chagua watu wa kuweka:</p>
+<div id="pickUsers"></div>
+<button class="btn" onclick="createGroup()">TENGENEZA GROUP</button>
 </div>
+<div class="sec">GROUP ZANGU 👥</div>
+<div id="groups"></div>
 <div class="sec">WATU - PRIVATE CHAT 👤</div>
 <div id="users"></div>
 </div></div>
 <div id="win">
 <div class="chead">
 <button onclick="closeChat()">←</button>
-<div class="av" id="cav">🌍</div>
-<div><b id="ctitle">Group</b><br><small>online</small></div>
+<div class="av" id="cav">👥</div>
+<div><b id="ctitle">Group</b><br><small id="csub">online</small></div>
 <div class="sp"></div>
 <button id="voiceBtn" onclick="startCall(false)">📞</button>
 <button id="videoBtn" onclick="startCall(true)">🎥</button>
@@ -84,11 +91,11 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,where,doc,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,addDoc,query,onSnapshot,serverTimestamp,where,doc,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"};
 const app=initializeApp(cfg);
 const auth=getAuth(app),db=getFirestore(app);
-let me=null,chat="group",unsub=null,peer=null,myStream=null,currentCall=null;
+let me=null,chatType="",chatId="",unsub=null,peer=null,myStream=null,currentCall=null,allUsers=[];
 const $=id=>document.getElementById(id);
 const nm=e=>e.split("@")[0];
 const pid=e=>"talksaap-"+e.toLowerCase().replace(/[^a-z0-9]/g,"-");
@@ -96,10 +103,20 @@ $("status").textContent="✅ Imeunganishwa!";
 window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};
 window.register=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);alert("Umejisajili!")}catch(e){alert(e.message)}};
 window.logout=()=>signOut(auth);
+window.toggleNew=()=>{$("newGroup").style.display=$("newGroup").style.display=="block"?"none":"block"};
+window.createGroup=async()=>{
+let name=$("gname").value.trim();
+if(!name)return alert("Andika jina la group");
+let members=[me.email];
+document.querySelectorAll(".pick input:checked").forEach(c=>members.push(c.value));
+await addDoc(collection(db,"groups"),{name:name,owner:me.email,members:members,createdAt:serverTimestamp()});
+$("gname").value="";$("newGroup").style.display="none";
+alert("Group "+name+" limetengenezwa ✅");
+};
 async function save(data){
 data.email=me.email;data.createdAt=serverTimestamp();
-if(chat=="group")await addDoc(collection(db,"messages"),data);
-else{data.chatId=[me.email,chat].sort().join("_");await addDoc(collection(db,"privateMessages"),data)}
+if(chatType=="group"){data.groupId=chatId;await addDoc(collection(db,"groupMessages"),data)}
+else{data.chatId=[me.email,chatId].sort().join("_");await addDoc(collection(db,"privateMessages"),data)}
 }
 window.sendMsg=async()=>{let t=$("text").value.trim();if(!t||!me)return;$("text").value="";await save({text:t})};
 window.sendPhoto=function(inp){
@@ -127,38 +144,42 @@ $("msgs").scrollTop=$("msgs").scrollHeight;
 }
 function listen(){
 if(unsub)unsub();
-if(chat=="group"){
-unsub=onSnapshot(query(collection(db,"messages"),orderBy("createdAt")),s=>{let a=[];s.forEach(d=>a.push(d.data()));render(a)});
-}else{
-unsub=onSnapshot(query(collection(db,"privateMessages"),where("chatId","==",[me.email,chat].sort().join("_"))),s=>{let a=[];s.forEach(d=>a.push(d.data()));a.sort((x,y)=>(x.createdAt?.seconds||0)-(y.createdAt?.seconds||0));render(a)});
-}
+let q=chatType=="group"
+?query(collection(db,"groupMessages"),where("groupId","==",chatId))
+:query(collection(db,"privateMessages"),where("chatId","==",[me.email,chatId].sort().join("_")));
+unsub=onSnapshot(q,s=>{let a=[];s.forEach(d=>a.push(d.data()));a.sort((x,y)=>(x.createdAt?.seconds||0)-(y.createdAt?.seconds||0));render(a)});
 }
 function show(){$("main").style.display="none";$("win").style.display="flex";listen()}
-window.openGroup=()=>{chat="group";$("ctitle").textContent="TalkSaap Group 🌍";$("cav").textContent="🌍";$("voiceBtn").style.display="none";$("videoBtn").style.display="none";show()};
-window.openPrivate=e=>{chat=e;$("ctitle").textContent=nm(e);$("cav").textContent=nm(e)[0].toUpperCase();$("voiceBtn").style.display="block";$("videoBtn").style.display="block";show()};
+window.openGroup=(id,name,members)=>{
+chatType="group";chatId=id;
+$("ctitle").textContent=name;$("cav").textContent="👥";
+$("csub").textContent=members.map(nm).join(", ");
+$("voiceBtn").style.display="none";$("videoBtn").style.display="none";show();
+};
+window.openPrivate=e=>{
+chatType="private";chatId=e;
+$("ctitle").textContent=nm(e);$("cav").textContent=nm(e)[0].toUpperCase();$("csub").textContent="online";
+$("voiceBtn").style.display="block";$("videoBtn").style.display="block";show();
+};
 window.closeChat=()=>{$("win").style.display="none";$("main").style.display="flex"};
-
 function setupCall(call){
-currentCall=call;
-$("callWin").style.display="flex";
+currentCall=call;$("callWin").style.display="flex";
 call.on("stream",s=>{$("remote").srcObject=s;$("callName").textContent="Mnaongea sasa ✅"});
 call.on("close",()=>endCall());
 call.on("error",e=>{alert("Call imekataa: "+e.type);endCall()});
 }
 window.startCall=async(video)=>{
-if(chat=="group")return alert("Call ni private chat tu");
 try{
 myStream=await navigator.mediaDevices.getUserMedia({audio:true,video:video});
 $("local").srcObject=myStream;
-$("callName").textContent="Inampigia "+nm(chat)+"...";
-setupCall(peer.call(pid(chat),myStream));
+$("callName").textContent="Inampigia "+nm(chatId)+"...";
+setupCall(peer.call(pid(chatId),myStream));
 }catch(e){alert("Ruhusu camera/microphone: "+e.message)}
 };
 window.endCall=()=>{
 if(currentCall)currentCall.close();
 if(myStream)myStream.getTracks().forEach(t=>t.stop());
-currentCall=null;myStream=null;
-$("callWin").style.display="none";
+currentCall=null;myStream=null;$("callWin").style.display="none";
 };
 function initPeer(){
 if(peer)peer.destroy();
@@ -167,13 +188,10 @@ peer.on("call",async call=>{
 if(!confirm("📞 Call inakuja, upokee?"))return;
 try{
 myStream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
-$("local").srcObject=myStream;
-$("callName").textContent="Mnaongea sasa ✅";
-call.answer(myStream);
-setupCall(call);
+$("local").srcObject=myStream;$("callName").textContent="Mnaongea sasa ✅";
+call.answer(myStream);setupCall(call);
 }catch(e){alert("Ruhusu camera/microphone: "+e.message)}
 });
-peer.on("error",e=>console.log(e));
 }
 onAuthStateChanged(auth,async u=>{
 me=u;
@@ -181,13 +199,26 @@ if(u){
 $("login").style.display="none";$("main").style.display="flex";initPeer();
 try{await setDoc(doc(db,"users",u.email),{email:u.email})}catch(e){}
 onSnapshot(collection(db,"users"),s=>{
-$("users").innerHTML="";let n=0;
-s.forEach(d=>{let x=d.data();if(x.email==u.email)return;n++;
+allUsers=[];$("users").innerHTML="";$("pickUsers").innerHTML="";
+s.forEach(d=>{let x=d.data();if(x.email==u.email)return;allUsers.push(x.email);
 let div=document.createElement("div");div.className="chat";
 div.onclick=()=>openPrivate(x.email);
 div.innerHTML="<div class='av'>"+nm(x.email)[0].toUpperCase()+"</div><div class='info'><b>"+nm(x.email)+"</b><span>Bonyeza kuchat private...</span></div>";
-$("users").appendChild(div)});
-if(!n)$("users").innerHTML="<p style='padding:10px 16px;color:#8696a0'>Hakuna mtu mwingine bado</p>";
+$("users").appendChild(div);
+let p=document.createElement("label");p.className="pick";
+p.innerHTML="<input type='checkbox' value='"+x.email+"'> "+nm(x.email);
+$("pickUsers").appendChild(p);
+});
+});
+onSnapshot(query(collection(db,"groups"),where("members","array-contains",u.email)),s=>{
+$("groups").innerHTML="";let n=0;
+s.forEach(d=>{let g=d.data();n++;
+let div=document.createElement("div");div.className="chat";
+div.onclick=()=>openGroup(d.id,g.name,g.members);
+div.innerHTML="<div class='av'>👥</div><div class='info'><b>"+g.name+"</b><span>"+g.members.length+" watu: "+g.members.map(nm).join(", ")+"</span></div>";
+$("groups").appendChild(div);
+});
+if(!n)$("groups").innerHTML="<p style='padding:10px 16px;color:#8696a0'>Huna group bado, bonyeza Tengeneza Group</p>";
 });
 }else{$("login").style.display="block";$("main").style.display="none"}
 });
