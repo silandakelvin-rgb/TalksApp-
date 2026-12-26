@@ -43,6 +43,15 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 #newGroup{display:none;padding:16px;background:#202c33;margin:10px;border-radius:12px}
 .pick{display:flex;align-items:center;gap:10px;padding:10px 0}
 .pick input{width:22px;height:22px;margin:0}
+#statusRow{display:flex;gap:14px;overflow-x:auto;padding:12px 16px}
+.st{text-align:center;flex-shrink:0;width:68px}
+.st .ring{width:62px;height:62px;border-radius:50%;border:3px solid #00a884;padding:2px;margin:auto;overflow:hidden;background:#202c33;display:flex;align-items:center;justify-content:center;font-size:26px}
+.st img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.st small{display:block;margin-top:5px;color:#8696a0;overflow:hidden;text-overflow:ellipsis}
+#statusView{display:none;position:fixed;inset:0;background:#000;z-index:98;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#statusView img{max-width:100%;max-height:75%;border-radius:12px}
+#statusText{font-size:30px;font-weight:bold;line-height:1.4}
+#statusView button{margin-top:20px;padding:12px 30px;border:0;border-radius:25px;background:#00a884;color:#fff;font-size:16px}
 </style></head><body>
 <div id="status">Inajiandaa...</div>
 <div id="login">
@@ -55,6 +64,17 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 <div id="main">
 <div class="top">TalkSaap <button onclick="logout()">Toka</button></div>
 <div id="list">
+<div class="sec">STATUS ⭕</div>
+<div id="statusRow">
+<div class="st">
+<label><div class="ring">➕</div><small>Weka picha</small>
+<input type="file" accept="image/*" hidden onchange="addStatusPhoto(this)"></label>
+</div>
+<div class="st" onclick="addStatusText()">
+<div class="ring">✍️</div><small>Andika</small>
+</div>
+<div id="statuses" style="display:contents"></div>
+</div>
 <button class="btn" style="width:92%;margin:12px 4%" onclick="toggleNew()">➕ Tengeneza Group Langu</button>
 <div id="newGroup">
 <input id="gname" placeholder="Jina la group, mfano Familia">
@@ -88,6 +108,12 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 <div id="callName">Inapiga...</div>
 <button id="endBtn" onclick="endCall()">📞</button>
 </div>
+<div id="statusView" onclick="this.style.display='none'">
+<b id="statusWho"></b><br>
+<img id="statusImg">
+<div id="statusText"></div>
+<button>Funga</button>
+</div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -95,7 +121,7 @@ import{getFirestore,collection,addDoc,query,onSnapshot,serverTimestamp,where,doc
 const cfg={apiKey:"AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"};
 const app=initializeApp(cfg);
 const auth=getAuth(app),db=getFirestore(app);
-let me=null,chatType="",chatId="",unsub=null,peer=null,myStream=null,currentCall=null,allUsers=[];
+let me=null,chatType="",chatId="",unsub=null,peer=null,myStream=null,currentCall=null;
 const $=id=>document.getElementById(id);
 const nm=e=>e.split("@")[0];
 const pid=e=>"talksaap-"+e.toLowerCase().replace(/[^a-z0-9]/g,"-");
@@ -113,24 +139,44 @@ await addDoc(collection(db,"groups"),{name:name,owner:me.email,members:members,c
 $("gname").value="";$("newGroup").style.display="none";
 alert("Group "+name+" limetengenezwa ✅");
 };
+function shrink(f,cb){
+let img=new Image();
+img.onload=()=>{
+let c=document.createElement("canvas");
+let s=Math.min(1,700/img.width);
+c.width=img.width*s;c.height=img.height*s;
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+cb(c.toDataURL("image/jpeg",0.6));
+};
+img.src=URL.createObjectURL(f);
+}
+window.addStatusPhoto=inp=>{
+if(!inp.files[0])return;
+shrink(inp.files[0],async image=>{
+await addDoc(collection(db,"statuses"),{email:me.email,image:image,text:"",createdAt:serverTimestamp()});
+alert("Status imewekwa ✅");
+});
+};
+window.addStatusText=async()=>{
+let t=prompt("Andika status yako:");
+if(!t)return;
+await addDoc(collection(db,"statuses"),{email:me.email,image:"",text:t,createdAt:serverTimestamp()});
+alert("Status imewekwa ✅");
+};
+window.viewStatus=s=>{
+$("statusWho").textContent=nm(s.email);
+$("statusImg").src=s.image||"";
+$("statusImg").style.display=s.image?"block":"none";
+$("statusText").textContent=s.text||"";
+$("statusView").style.display="flex";
+};
 async function save(data){
 data.email=me.email;data.createdAt=serverTimestamp();
 if(chatType=="group"){data.groupId=chatId;await addDoc(collection(db,"groupMessages"),data)}
 else{data.chatId=[me.email,chatId].sort().join("_");await addDoc(collection(db,"privateMessages"),data)}
 }
 window.sendMsg=async()=>{let t=$("text").value.trim();if(!t||!me)return;$("text").value="";await save({text:t})};
-window.sendPhoto=function(inp){
-let f=inp.files[0];if(!f||!me)return;
-let img=new Image();
-img.onload=async()=>{
-let c=document.createElement("canvas");
-let s=Math.min(1,700/img.width);
-c.width=img.width*s;c.height=img.height*s;
-c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-await save({text:"",image:c.toDataURL("image/jpeg",0.6)});
-};
-img.src=URL.createObjectURL(f);
-};
+window.sendPhoto=inp=>{if(inp.files[0])shrink(inp.files[0],image=>save({text:"",image:image}))};
 function render(docs){
 $("msgs").innerHTML="";
 docs.forEach(m=>{
@@ -198,9 +244,21 @@ me=u;
 if(u){
 $("login").style.display="none";$("main").style.display="flex";initPeer();
 try{await setDoc(doc(db,"users",u.email),{email:u.email})}catch(e){}
+onSnapshot(collection(db,"statuses"),s=>{
+let a=[];let limit=Date.now()/1000-86400;
+s.forEach(d=>{let x=d.data();if(x.createdAt&&x.createdAt.seconds>limit)a.push(x)});
+a.sort((x,y)=>y.createdAt.seconds-x.createdAt.seconds);
+$("statuses").innerHTML="";
+a.forEach(x=>{
+let div=document.createElement("div");div.className="st";
+div.onclick=()=>viewStatus(x);
+div.innerHTML="<div class='ring'>"+(x.image?"<img src='"+x.image+"'>":"💬")+"</div><small>"+(x.email==u.email?"Yangu":nm(x.email))+"</small>";
+$("statuses").appendChild(div);
+});
+});
 onSnapshot(collection(db,"users"),s=>{
-allUsers=[];$("users").innerHTML="";$("pickUsers").innerHTML="";
-s.forEach(d=>{let x=d.data();if(x.email==u.email)return;allUsers.push(x.email);
+$("users").innerHTML="";$("pickUsers").innerHTML="";
+s.forEach(d=>{let x=d.data();if(x.email==u.email)return;
 let div=document.createElement("div");div.className="chat";
 div.onclick=()=>openPrivate(x.email);
 div.innerHTML="<div class='av'>"+nm(x.email)[0].toUpperCase()+"</div><div class='info'><b>"+nm(x.email)+"</b><span>Bonyeza kuchat private...</span></div>";
