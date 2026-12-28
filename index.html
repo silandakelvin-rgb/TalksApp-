@@ -5,8 +5,7 @@
 <title>TalkSaap</title>
 <script>
 window.onerror=function(m){alert("KOSA: "+m)};
-window.addEventListener("unhandledrejection",function(e){alert("KOSA: "+e.reason)});
-window.login=function(){alert("App bado inapakia, subiri sekunde 10 kisha jaribu tena")};
+window.login=function(){alert("App bado inapakia, subiri sekunde 10")};
 window.register=window.login;
 </script>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
@@ -17,7 +16,7 @@ body{margin:0;color:#fff;background:linear-gradient(160deg,#12002e,#1b0533 40%,#
 #login h1{font-size:44px;text-shadow:0 3px 12px rgba(0,0,0,.4)}
 input{width:100%;padding:14px;margin:8px 0;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.14);color:#fff;font-size:16px}
 input::placeholder{color:rgba(255,255,255,.75)}
-.btn{width:100%;padding:15px;margin:8px 0;border:0;border-radius:28px;background:linear-gradient(90deg,#00d9ff,#7b2ff7);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 6px 18px rgba(123,47,247,.5)}
+.btn{width:100%;padding:15px;margin:8px 0;border:0;border-radius:28px;background:linear-gradient(90deg,#00d9ff,#7b2ff7);color:#fff;font-size:16px;font-weight:bold}
 .btn2{background:#fff;color:#7b2ff7}
 #main{display:none;flex-direction:column;height:100dvh}
 .top{padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:center}
@@ -31,17 +30,18 @@ input::placeholder{color:rgba(255,255,255,.75)}
 .view{flex:1;overflow-y:auto;padding-bottom:90px;display:none}.view.on{display:block}
 .chat{display:flex;gap:14px;padding:12px 16px;align-items:center}
 .chat:active{background:rgba(255,255,255,.08)}
-.av{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:bold;flex-shrink:0;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.av{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:bold;flex-shrink:0;color:#fff;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
 .info{flex:1;min-width:0}.info b{display:block;font-size:17px}
 .info span{color:#b9a8d9;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sec{padding:14px 16px 4px;color:#ff7ad9;font-size:13px;font-weight:bold;letter-spacing:1px}
-#fab{position:fixed;right:18px;bottom:92px;width:64px;height:64px;border-radius:20px;border:0;background:linear-gradient(135deg,#f107a3,#ff8a00);color:#fff;font-size:28px;z-index:5;box-shadow:0 8px 22px rgba(241,7,163,.55)}
+#fab{position:fixed;right:18px;bottom:92px;width:64px;height:64px;border-radius:20px;border:0;background:linear-gradient(135deg,#f107a3,#ff8a00);color:#fff;font-size:28px;z-index:5}
 .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(18,0,46,.95);display:flex;padding:8px 0 14px;border-top:1px solid rgba(255,255,255,.12);z-index:5}
 .nav button{flex:1;background:none;border:0;color:#b9a8d9;font-size:13px}
 .nav button span{display:block;font-size:24px;padding:4px 0;border-radius:20px;margin:0 18px}
 .nav button.on{color:#fff;font-weight:bold}
 .nav button.on span{background:linear-gradient(90deg,#7b2ff7,#f107a3)}
-#win{display:none;flex-direction:column;height:100dvh;background:linear-gradient(180deg,#1b0533,#0d0221)}
+#win{display:none;flex-direction:column;height:100dvh}
 .chead{background:linear-gradient(90deg,#3a0a6e,#6e0a5a);padding:10px;display:flex;align-items:center;gap:10px}
 .chead button{background:none;border:0;color:#fff;font-size:20px}.chead .sp{flex:1}
 .chead small{color:#e5c8ff}
@@ -70,6 +70,29 @@ input::placeholder{color:rgba(255,255,255,.75)}
 #statusView img{max-width:100%;max-height:75%;border-radius:16px}
 #statusText{font-size:32px;font-weight:bold}
 #statusView button{margin-top:20px;padding:12px 30px;border:0;border-radius:25px;background:#fff;color:#7b2ff7;font-weight:bold}
+#settings{display:none;position:fixed;inset:0;z-index:97;overflow-y:auto;background:linear-gradient(160deg,#12002e,#1b0533 40%,#001a33);padding-bottom:40px}
+.shead{display:flex;align-items:center;gap:14px;padding:18px 16px}
+.shead button{background:none;border:0;color:#fff;font-size:24px}
+.shead h2{margin:0;font-size:24px}
+.profile{display:flex;align-items:center;gap:16px;padding:10px 16px 20px}
+.profile .av{width:74px;height:74px;font-size:32px}
+.profile b{font-size:21px;display:block}
+.profile span{color:#b9a8d9;font-size:14px}
+.sitem{display:flex;align-items:center;gap:18px;padding:16px;cursor:pointer}
+.sitem:active{background:rgba(255,255,255,.08)}
+.sitem .ic{font-size:24px;width:30px;text-align:center}
+.sitem b{display:block;font-size:17px;font-weight:normal}
+.sitem span{color:#b9a8d9;font-size:13px}
+.sitem .sp{flex:1}
+.switch{width:52px;height:30px;border-radius:20px;background:rgba(255,255,255,.25);position:relative;flex-shrink:0}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:linear-gradient(90deg,#7b2ff7,#f107a3)}
+.switch.on:after{left:25px}
+.themes{display:flex;gap:14px;padding:8px 16px 18px}
+.theme{width:56px;height:56px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.theme.on{border-color:#fff}
+.sbox{display:none;padding:0 16px 16px}
+.logout{color:#ff5c7a}
 #callWin{display:none;position:fixed;inset:0;background:#000;z-index:99;overflow:hidden}
 #remote,#local{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #remote{display:none}#local{transform:scaleX(-1)}
@@ -91,7 +114,7 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <button class="btn" onclick="login()">INGIA</button>
 <button class="btn btn2" onclick="register()">JISAJILI</button></div>
 <div id="main">
-<div class="top"><h1>TalkSaap</h1><div>📷 <button onclick="logout()">⋮</button></div></div>
+<div class="top"><h1>TalkSaap</h1><div>📷 <button onclick="openSettings()">⚙️</button></div></div>
 <div class="search">🔍<input id="search" placeholder="Tafuta mtu au group" oninput="drawChats()"></div>
 <div class="filters">
 <button class="chip on" id="fAll" onclick="setFilter('all')">All</button>
@@ -118,6 +141,46 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <button id="navCommunities" onclick="tab('Communities')"><span>👥</span>Communities</button>
 <button id="navCalls" onclick="tab('Calls')"><span>📞</span>Calls</button>
 </div></div>
+
+<div id="settings">
+<div class="shead"><button onclick="closeSettings()">←</button><h2>Settings</h2></div>
+<div class="profile">
+<label><div class="av" id="myAv">🙂</div>
+<input type="file" accept="image/*" hidden onchange="changePhoto(this)"></label>
+<div><b id="myName">...</b><span id="myAbout">Bonyeza picha kubadilisha</span><br><span id="myEmail"></span></div>
+</div>
+<div class="sbox" id="profileBox" style="display:block">
+<input id="nameInput" placeholder="Jina lako">
+<input id="aboutInput" placeholder="Kuhusu mimi (about)">
+<button class="btn" onclick="saveProfile()">HIFADHI PROFILE</button>
+</div>
+<div class="sitem" onclick="toggleBox('privacyBox')"><div class="ic">🔒</div>
+<div><b>Privacy</b><span>Online, picha, status</span></div></div>
+<div class="sbox" id="privacyBox">
+<div class="sitem"><div><b>Onyesha niko online</b></div><div class="sp"></div>
+<div class="switch" id="swOnline" onclick="toggleSet('online',this)"></div></div>
+<div class="sitem"><div><b>Alama za kusoma (✓✓)</b></div><div class="sp"></div>
+<div class="switch" id="swRead" onclick="toggleSet('read',this)"></div></div>
+</div>
+<div class="sitem" onclick="toggleBox('notifBox')"><div class="ic">🔔</div>
+<div><b>Notifications</b><span>Sauti za ujumbe na simu</span></div></div>
+<div class="sbox" id="notifBox">
+<div class="sitem"><div><b>Sauti ya ujumbe</b></div><div class="sp"></div>
+<div class="switch" id="swSound" onclick="toggleSet('sound',this)"></div></div>
+<div class="sitem"><div><b>Mtetemo (vibration)</b></div><div class="sp"></div>
+<div class="switch" id="swVibrate" onclick="toggleSet('vibrate',this)"></div></div>
+</div>
+<div class="sitem"><div class="ic">🎨</div>
+<div><b>Chats</b><span>Badilisha rangi ya TalkSaap</span></div></div>
+<div class="themes" id="themes"></div>
+<div class="sitem" onclick="alert('TalkSaap imehifadhi picha na ujumbe kwenye Firebase ☁️')">
+<div class="ic">💾</div><div><b>Storage</b><span>Picha na ujumbe</span></div></div>
+<div class="sitem" onclick="alert('TalkSaap v1.1\\nImetengenezwa na Kelvin 🇹🇿')">
+<div class="ic">❓</div><div><b>Help</b><span>Kuhusu TalkSaap</span></div></div>
+<div class="sitem" onclick="logout()"><div class="ic">🚪</div>
+<div><b class="logout">Log out</b><span>Toka kwenye akaunti</span></div></div>
+</div>
+
 <div id="win">
 <div class="chead"><button onclick="closeChat()">←</button>
 <div class="av" id="cav">👥</div>
@@ -153,10 +216,10 @@ import{getFirestore,collection,addDoc,query,onSnapshot,serverTimestamp,where,doc
 const cfg={apiKey:"AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 let me=null,chatType="",chatId="",unsub=null,peer=null,myStream=null,currentCall=null;
-let myGroups=[],myUsers=[],filter="all",facing="user",speaker=true;
+let myGroups=[],myUsers=[],filter="all",facing="user",speaker=true,profiles={};
 let audioCtx=null,ringTimer=null,ringOsc=null;
 const $=id=>document.getElementById(id);
-const nm=e=>e.split("@")[0];
+const nm=e=>profiles[e]?.name||e.split("@")[0];
 const pid=e=>"talksaap3-"+e.toLowerCase().replace(/[^a-z0-9]/g,"-");
 const GRADS=[
 "linear-gradient(135deg,#f107a3,#ff8a00)",
@@ -168,9 +231,49 @@ const GRADS=[
 "linear-gradient(135deg,#00e5ff,#00e676)",
 "linear-gradient(135deg,#ff9100,#ff1744)"];
 const grad=s=>{let h=0;for(let c of s)h+=c.charCodeAt(0);return GRADS[h%GRADS.length]};
+const avHtml=e=>profiles[e]?.photo
+?"<div class='av'><img src='"+profiles[e].photo+"'></div>"
+:"<div class='av' style='background:"+grad(e)+"'>"+nm(e)[0].toUpperCase()+"</div>";
+
+/* SETTINGS */
+const THEMES=[
+"linear-gradient(160deg,#12002e,#1b0533 40%,#001a33)",
+"linear-gradient(160deg,#002b1a,#003d2b 40%,#001a12)",
+"linear-gradient(160deg,#001a33,#003366 40%,#000d1a)",
+"linear-gradient(160deg,#330011,#4d0026 40%,#1a000d)",
+"linear-gradient(160deg,#1a1a1a,#2b2b2b 40%,#000)"];
+function applyTheme(i){
+document.body.style.background=THEMES[i];
+$("settings").style.background=THEMES[i];
+localStorage.theme=i;
+document.querySelectorAll(".theme").forEach((t,j)=>t.classList.toggle("on",j==i));
+}
+THEMES.forEach((t,i)=>{
+let d=document.createElement("div");d.className="theme";d.style.background=t;
+d.onclick=()=>applyTheme(i);$("themes").appendChild(d)});
+applyTheme(localStorage.theme||0);
+["online","read","sound","vibrate"].forEach(k=>{
+let el=$("sw"+k[0].toUpperCase()+k.slice(1));
+if(el&&localStorage["set_"+k]!="0")el.classList.add("on")});
+window.toggleSet=(k,el)=>{
+el.classList.toggle("on");
+localStorage["set_"+k]=el.classList.contains("on")?"1":"0"};
+window.openSettings=()=>{$("settings").style.display="block"};
+window.closeSettings=()=>{$("settings").style.display="none"};
+window.toggleBox=id=>{
+let b=$(id);b.style.display=b.style.display=="block"?"none":"block"};
+window.saveProfile=async()=>{
+await setDoc(doc(db,"users",me.email),
+{email:me.email,name:$("nameInput").value.trim(),about:$("aboutInput").value.trim()},
+{merge:true});
+alert("Profile imehifadhiwa ✅")};
+window.changePhoto=inp=>{if(inp.files[0])shrink(inp.files[0],async photo=>{
+await setDoc(doc(db,"users",me.email),{email:me.email,photo},{merge:true});
+alert("Picha imebadilishwa ✅")})};
+
 window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};
 window.register=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);alert("Umejisajili!")}catch(e){alert(e.message)}};
-window.logout=()=>{if(confirm("Utoke TalkSaap?"))signOut(auth)};
+window.logout=()=>{if(confirm("Utoke TalkSaap?")){closeSettings();signOut(auth)}};
 window.tab=t=>{["Chats","Updates","Communities","Calls"].forEach(x=>{
 $("view"+x).classList.toggle("on",x==t);$("nav"+x).classList.toggle("on",x==t)})};
 window.setFilter=f=>{filter=f;$("fAll").classList.toggle("on",f=="all");$("fGroups").classList.toggle("on",f=="groups");drawChats()};
@@ -211,12 +314,13 @@ unsub=onSnapshot(q,s=>{let a=[];s.forEach(d=>a.push(d.data()));
 a.sort((x,y)=>(x.createdAt?.seconds||0)-(y.createdAt?.seconds||0));render(a)})}
 function show(){$("main").style.display="none";$("win").style.display="flex";listen()}
 window.openGroup=g=>{chatType="group";chatId=g.id;$("ctitle").textContent=g.name;
-$("cav").textContent="👥";$("cav").style.background=grad(g.name);
+$("cav").innerHTML="👥";$("cav").style.background=grad(g.name);
 $("csub").textContent=g.members.map(nm).join(", ");
 $("voiceBtn").style.display="none";$("videoBtn").style.display="none";show()};
 window.openPrivate=e=>{chatType="private";chatId=e;$("ctitle").textContent=nm(e);
-$("cav").textContent=nm(e)[0].toUpperCase();$("cav").style.background=grad(e);
-$("csub").textContent="online";
+$("cav").innerHTML=profiles[e]?.photo?"<img src='"+profiles[e].photo+"'>":nm(e)[0].toUpperCase();
+$("cav").style.background=grad(e);
+$("csub").textContent=profiles[e]?.about||"online";
 $("voiceBtn").style.display="block";$("videoBtn").style.display="block";show()};
 window.closeChat=()=>{$("win").style.display="none";$("main").style.display="flex"};
 window.drawChats=()=>{let q=($("search").value||"").toLowerCase();$("chatList").innerHTML="";
@@ -226,7 +330,7 @@ d.innerHTML="<div class='av' style='background:"+grad(g.name)+"'>👥</div><div 
 $("chatList").appendChild(d)});
 if(filter!="groups")myUsers.filter(e=>nm(e).toLowerCase().includes(q)).forEach(e=>{
 let d=document.createElement("div");d.className="chat";d.onclick=()=>openPrivate(e);
-d.innerHTML="<div class='av' style='background:"+grad(e)+"'>"+nm(e)[0].toUpperCase()+"</div><div class='info'><b>"+nm(e)+"</b><span>Bonyeza kuchat...</span></div>";
+d.innerHTML=avHtml(e)+"<div class='info'><b>"+nm(e)+"</b><span>"+(profiles[e]?.about||"Bonyeza kuchat...")+"</span></div>";
 $("chatList").appendChild(d)})};
 function beep(){
 if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
@@ -332,7 +436,8 @@ onAuthStateChanged(auth,async u=>{
 me=u;
 if(u){
 $("login").style.display="none";$("main").style.display="flex";initPeer();
-try{await setDoc(doc(db,"users",u.email),{email:u.email})}catch(e){}
+$("myEmail").textContent=u.email;
+try{await setDoc(doc(db,"users",u.email),{email:u.email},{merge:true})}catch(e){}
 onSnapshot(collection(db,"statuses"),s=>{
 let a=[],limit=Date.now()/1000-86400;
 s.forEach(d=>{let x=d.data();if(x.createdAt?.seconds>limit)a.push(x)});
@@ -342,13 +447,22 @@ a.forEach(x=>{let d=document.createElement("div");d.className="st";d.onclick=()=
 d.innerHTML="<div class='ring'><div>"+(x.image?"<img src='"+x.image+"'>":"💬")+"</div></div><small>"+(x.email==u.email?"Yangu":nm(x.email))+"</small>";
 $("statuses").appendChild(d)})});
 onSnapshot(collection(db,"users"),s=>{
-myUsers=[];$("pickUsers").innerHTML="";$("callList").innerHTML="";
-s.forEach(d=>{let x=d.data();if(x.email==u.email)return;myUsers.push(x.email);
+myUsers=[];profiles={};$("pickUsers").innerHTML="";$("callList").innerHTML="";
+s.forEach(d=>{let x=d.data();profiles[x.email]=x});
+let mine=profiles[u.email]||{};
+$("myName").textContent=mine.name||nm(u.email);
+$("myAbout").textContent=mine.about||"Bonyeza picha kubadilisha";
+$("nameInput").value=mine.name||"";
+$("aboutInput").value=mine.about||"";
+$("myAv").innerHTML=mine.photo?"<img src='"+mine.photo+"'>":nm(u.email)[0].toUpperCase();
+$("myAv").style.background=grad(u.email);
+Object.keys(profiles).forEach(email=>{
+if(email==u.email)return;myUsers.push(email);
 let p=document.createElement("label");p.className="pick";
-p.innerHTML="<input type='checkbox' value='"+x.email+"'> "+nm(x.email);
+p.innerHTML="<input type='checkbox' value='"+email+"'> "+nm(email);
 $("pickUsers").appendChild(p);
-let c=document.createElement("div");c.className="chat";c.onclick=()=>callUser(x.email);
-c.innerHTML="<div class='av' style='background:"+grad(x.email)+"'>"+nm(x.email)[0].toUpperCase()+"</div><div class='info'><b>"+nm(x.email)+"</b><span>Bonyeza kupiga video call</span></div><div>🎥</div>";
+let c=document.createElement("div");c.className="chat";c.onclick=()=>callUser(email);
+c.innerHTML=avHtml(email)+"<div class='info'><b>"+nm(email)+"</b><span>Bonyeza kupiga video call</span></div><div>🎥</div>";
 $("callList").appendChild(c)});drawChats()});
 onSnapshot(query(collection(db,"groups"),where("members","array-contains",u.email)),s=>{
 myGroups=[];$("groups").innerHTML="";
