@@ -22,6 +22,7 @@ input::placeholder{color:rgba(255,255,255,.75)}
 .top{padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:center}
 .top h1{margin:0;font-size:30px;background:linear-gradient(90deg,#00d9ff,#f107a3,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent}
 .top button{background:none;border:0;color:#fff;font-size:22px}
+#peerDot{font-size:14px}
 .search{margin:8px 14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:4px 16px;display:flex;align-items:center;gap:8px}
 .search input{background:none;border:0;margin:0;padding:10px 0}
 .filters{display:flex;gap:8px;padding:10px 14px;overflow-x:auto}
@@ -29,7 +30,6 @@ input::placeholder{color:rgba(255,255,255,.75)}
 .chip.on{background:linear-gradient(90deg,#7b2ff7,#f107a3);color:#fff;border:0;font-weight:bold}
 .view{flex:1;overflow-y:auto;padding-bottom:90px;display:none}.view.on{display:block}
 .chat{display:flex;gap:14px;padding:12px 16px;align-items:center}
-.chat:active{background:rgba(255,255,255,.08)}
 .av{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:bold;flex-shrink:0;color:#fff;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
 .info{flex:1;min-width:0}.info b{display:block;font-size:17px}
@@ -70,7 +70,7 @@ input::placeholder{color:rgba(255,255,255,.75)}
 #statusView img{max-width:100%;max-height:75%;border-radius:16px}
 #statusText{font-size:32px;font-weight:bold}
 #statusView button{margin-top:20px;padding:12px 30px;border:0;border-radius:25px;background:#fff;color:#7b2ff7;font-weight:bold}
-#settings{display:none;position:fixed;inset:0;z-index:97;overflow-y:auto;background:linear-gradient(160deg,#12002e,#1b0533 40%,#001a33);padding-bottom:40px}
+#settings{display:none;position:fixed;inset:0;z-index:97;overflow-y:auto;padding-bottom:40px}
 .shead{display:flex;align-items:center;gap:14px;padding:18px 16px}
 .shead button{background:none;border:0;color:#fff;font-size:24px}
 .shead h2{margin:0;font-size:24px}
@@ -79,7 +79,6 @@ input::placeholder{color:rgba(255,255,255,.75)}
 .profile b{font-size:21px;display:block}
 .profile span{color:#b9a8d9;font-size:14px}
 .sitem{display:flex;align-items:center;gap:18px;padding:16px;cursor:pointer}
-.sitem:active{background:rgba(255,255,255,.08)}
 .sitem .ic{font-size:24px;width:30px;text-align:center}
 .sitem b{display:block;font-size:17px;font-weight:normal}
 .sitem span{color:#b9a8d9;font-size:13px}
@@ -92,6 +91,9 @@ input::placeholder{color:rgba(255,255,255,.75)}
 .theme{width:56px;height:56px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .theme.on{border-color:#fff}
 .sbox{display:none;padding:0 16px 16px}
+.langs{display:flex;gap:10px}
+.lang{flex:1;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font-size:16px}
+.lang.on{background:linear-gradient(90deg,#7b2ff7,#f107a3);border:0;font-weight:bold}
 .logout{color:#ff5c7a}
 #callWin{display:none;position:fixed;inset:0;background:#000;z-index:99;overflow:hidden}
 #remote,#local{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -108,79 +110,88 @@ input::placeholder{color:rgba(255,255,255,.75)}
 #callBar #endBtn{background:linear-gradient(135deg,#ff2d3f,#f107a3)}
 #callBar button.off{background:#ff2d3f}
 </style></head><body>
-<div id="login"><h1>💬 TalkSaap</h1><p>Ingia au jisajili</p>
-<input id="email" type="email" placeholder="Email yako">
+<div id="login"><h1>💬 TalkSaap</h1><p data-k="loginSub">Ingia au jisajili</p>
+<input id="email" type="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password">
-<button class="btn" onclick="login()">INGIA</button>
-<button class="btn btn2" onclick="register()">JISAJILI</button></div>
+<button class="btn" onclick="login()" data-k="login">INGIA</button>
+<button class="btn btn2" onclick="register()" data-k="register">JISAJILI</button></div>
 <div id="main">
-<div class="top"><h1>TalkSaap</h1><div>📷 <button onclick="openSettings()">⚙️</button></div></div>
-<div class="search">🔍<input id="search" placeholder="Tafuta mtu au group" oninput="drawChats()"></div>
+<div class="top"><h1>TalkSaap <span id="peerDot">🔴</span></h1>
+<div>📷 <button onclick="openSettings()">⚙️</button></div></div>
+<div class="search">🔍<input id="search" oninput="drawChats()"></div>
 <div class="filters">
-<button class="chip on" id="fAll" onclick="setFilter('all')">All</button>
-<button class="chip">Unread</button><button class="chip">Favourites</button>
-<button class="chip" id="fGroups" onclick="setFilter('groups')">Groups</button>
+<button class="chip on" id="fAll" onclick="setFilter('all')" data-k="all">All</button>
+<button class="chip" data-k="unread">Unread</button>
+<button class="chip" data-k="fav">Favourites</button>
+<button class="chip" id="fGroups" onclick="setFilter('groups')" data-k="groups">Groups</button>
 <button class="chip" onclick="toggleNew()">+</button></div>
 <div id="viewChats" class="view on">
-<div id="newGroup"><input id="gname" placeholder="Jina la group">
-<p>Chagua watu:</p><div id="pickUsers"></div>
-<button class="btn" onclick="createGroup()">TENGENEZA GROUP</button></div>
+<div id="newGroup"><input id="gname">
+<p data-k="pickPeople">Chagua watu:</p><div id="pickUsers"></div>
+<button class="btn" onclick="createGroup()" data-k="createGroup">TENGENEZA GROUP</button></div>
 <div id="chatList"></div></div>
 <div id="viewUpdates" class="view"><div class="sec">STATUS</div>
 <div id="statusRow">
-<div class="st"><label><div class="ring"><div>➕</div></div><small>Weka picha</small>
+<div class="st"><label><div class="ring"><div>➕</div></div><small data-k="addPhoto">Weka picha</small>
 <input type="file" accept="image/*" hidden onchange="addStatusPhoto(this)"></label></div>
-<div class="st" onclick="addStatusText()"><div class="ring"><div>✍️</div></div><small>Andika</small></div>
+<div class="st" onclick="addStatusText()"><div class="ring"><div>✍️</div></div><small data-k="write">Andika</small></div>
 <div id="statuses" style="display:contents"></div></div></div>
-<div id="viewCommunities" class="view"><div class="sec">GROUP ZANGU 👥</div><div id="groups"></div></div>
-<div id="viewCalls" class="view"><div class="sec">PIGA SIMU 📞</div><div id="callList"></div></div>
+<div id="viewCommunities" class="view"><div class="sec" data-k="myGroups">GROUP ZANGU 👥</div><div id="groups"></div></div>
+<div id="viewCalls" class="view"><div class="sec" data-k="makeCall">PIGA SIMU 📞</div><div id="callList"></div></div>
 <button id="fab" onclick="toggleNew()">💬+</button>
 <div class="nav">
-<button id="navChats" class="on" onclick="tab('Chats')"><span>💬</span>Chats</button>
-<button id="navUpdates" onclick="tab('Updates')"><span>⭕</span>Updates</button>
-<button id="navCommunities" onclick="tab('Communities')"><span>👥</span>Communities</button>
-<button id="navCalls" onclick="tab('Calls')"><span>📞</span>Calls</button>
+<button id="navChats" class="on" onclick="tab('Chats')"><span>💬</span><i data-k="chats">Chats</i></button>
+<button id="navUpdates" onclick="tab('Updates')"><span>⭕</span><i data-k="updates">Updates</i></button>
+<button id="navCommunities" onclick="tab('Communities')"><span>👥</span><i data-k="communities">Communities</i></button>
+<button id="navCalls" onclick="tab('Calls')"><span>📞</span><i data-k="calls">Calls</i></button>
 </div></div>
-
 <div id="settings">
-<div class="shead"><button onclick="closeSettings()">←</button><h2>Settings</h2></div>
+<div class="shead"><button onclick="closeSettings()">←</button><h2 data-k="settings">Settings</h2></div>
 <div class="profile">
 <label><div class="av" id="myAv">🙂</div>
 <input type="file" accept="image/*" hidden onchange="changePhoto(this)"></label>
-<div><b id="myName">...</b><span id="myAbout">Bonyeza picha kubadilisha</span><br><span id="myEmail"></span></div>
+<div><b id="myName">...</b><span id="myAbout"></span><br>
+<span id="myPhone"></span><br><span id="myEmail"></span></div>
 </div>
-<div class="sbox" id="profileBox" style="display:block">
-<input id="nameInput" placeholder="Jina lako">
-<input id="aboutInput" placeholder="Kuhusu mimi (about)">
-<button class="btn" onclick="saveProfile()">HIFADHI PROFILE</button>
+<div class="sbox" style="display:block">
+<input id="nameInput"><input id="aboutInput">
+<input id="phoneInput" type="tel" placeholder="+255 7XX XXX XXX">
+<button class="btn" onclick="saveProfile()" data-k="saveProfile">HIFADHI PROFILE</button>
 </div>
+<div class="sitem" onclick="changeNumber()"><div class="ic">📱</div>
+<div><b data-k="changeNumber">Badilisha namba ya simu</b><span id="phoneSub"></span></div></div>
+<div class="sitem" onclick="toggleBox('langBox')"><div class="ic">🌍</div>
+<div><b data-k="language">Lugha</b><span id="langSub">Kiswahili</span></div></div>
+<div class="sbox" id="langBox"><div class="langs">
+<button class="lang" id="langSw" onclick="setLang('sw')">🇹🇿 Kiswahili</button>
+<button class="lang" id="langEn" onclick="setLang('en')">🇬🇧 English</button>
+</div></div>
 <div class="sitem" onclick="toggleBox('privacyBox')"><div class="ic">🔒</div>
-<div><b>Privacy</b><span>Online, picha, status</span></div></div>
+<div><b>Privacy</b><span>Online, ✓✓</span></div></div>
 <div class="sbox" id="privacyBox">
-<div class="sitem"><div><b>Onyesha niko online</b></div><div class="sp"></div>
+<div class="sitem"><div><b data-k="showOnline">Onyesha niko online</b></div><div class="sp"></div>
 <div class="switch" id="swOnline" onclick="toggleSet('online',this)"></div></div>
-<div class="sitem"><div><b>Alama za kusoma (✓✓)</b></div><div class="sp"></div>
+<div class="sitem"><div><b data-k="readReceipts">Alama za kusoma (✓✓)</b></div><div class="sp"></div>
 <div class="switch" id="swRead" onclick="toggleSet('read',this)"></div></div>
 </div>
 <div class="sitem" onclick="toggleBox('notifBox')"><div class="ic">🔔</div>
-<div><b>Notifications</b><span>Sauti za ujumbe na simu</span></div></div>
+<div><b>Notifications</b><span data-k="notifSub">Sauti za ujumbe na simu</span></div></div>
 <div class="sbox" id="notifBox">
-<div class="sitem"><div><b>Sauti ya ujumbe</b></div><div class="sp"></div>
+<div class="sitem"><div><b data-k="msgSound">Sauti ya ujumbe</b></div><div class="sp"></div>
 <div class="switch" id="swSound" onclick="toggleSet('sound',this)"></div></div>
-<div class="sitem"><div><b>Mtetemo (vibration)</b></div><div class="sp"></div>
+<div class="sitem"><div><b data-k="vibrate">Mtetemo (vibration)</b></div><div class="sp"></div>
 <div class="switch" id="swVibrate" onclick="toggleSet('vibrate',this)"></div></div>
 </div>
 <div class="sitem"><div class="ic">🎨</div>
-<div><b>Chats</b><span>Badilisha rangi ya TalkSaap</span></div></div>
+<div><b data-k="chats">Chats</b><span data-k="themeSub">Badilisha rangi ya TalkSaap</span></div></div>
 <div class="themes" id="themes"></div>
-<div class="sitem" onclick="alert('TalkSaap imehifadhi picha na ujumbe kwenye Firebase ☁️')">
-<div class="ic">💾</div><div><b>Storage</b><span>Picha na ujumbe</span></div></div>
-<div class="sitem" onclick="alert('TalkSaap v1.1\\nImetengenezwa na Kelvin 🇹🇿')">
-<div class="ic">❓</div><div><b>Help</b><span>Kuhusu TalkSaap</span></div></div>
+<div class="sitem" onclick="alert('TalkSaap ☁️ Firebase')">
+<div class="ic">💾</div><div><b>Storage</b><span data-k="storageSub">Picha na ujumbe</span></div></div>
+<div class="sitem" onclick="alert('TalkSaap v1.3\\nKelvin 🇹🇿')">
+<div class="ic">❓</div><div><b data-k="help">Help</b><span data-k="helpSub">Kuhusu TalkSaap</span></div></div>
 <div class="sitem" onclick="logout()"><div class="ic">🚪</div>
-<div><b class="logout">Log out</b><span>Toka kwenye akaunti</span></div></div>
+<div><b class="logout" data-k="logout">Log out</b><span data-k="logoutSub">Toka kwenye akaunti</span></div></div>
 </div>
-
 <div id="win">
 <div class="chead"><button onclick="closeChat()">←</button>
 <div class="av" id="cav">👥</div>
@@ -189,16 +200,16 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <button id="videoBtn" onclick="startCall(true)">🎥</button></div>
 <div id="msgs"></div>
 <div class="bar"><label>📷<input type="file" accept="image/*" hidden onchange="sendPhoto(this)"></label>
-<input id="text" placeholder="Andika ujumbe..."><button onclick="sendMsg()">➤</button></div>
+<input id="text"><button onclick="sendMsg()">➤</button></div>
 </div>
 <div id="callWin">
 <video id="remote" autoplay playsinline></video>
 <video id="local" autoplay playsinline muted></video>
 <div id="callTop"><div id="callName">...</div><div id="callState">Calling...</div></div>
 <div id="sideBtns">
-<button onclick="alert('Kuongeza mtu inakuja')">👤+</button>
+<button onclick="alert('👤+')">👤+</button>
 <button onclick="flipCamera()">🔄</button>
-<button onclick="alert('Effects zinakuja ✨')">✨</button>
+<button onclick="alert('✨')">✨</button>
 </div>
 <div id="callBar">
 <button>•••</button>
@@ -208,269 +219,178 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <button id="endBtn" onclick="endCall()">📞</button>
 </div></div>
 <div id="statusView" onclick="this.style.display='none'">
-<b id="statusWho"></b><br><img id="statusImg"><div id="statusText"></div><button>Funga</button></div>
+<b id="statusWho"></b><br><img id="statusImg"><div id="statusText"></div><button data-k="close">Funga</button></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,collection,addDoc,query,onSnapshot,serverTimestamp,where,doc,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
-let me=null,chatType="",chatId="",unsub=null,peer=null,myStream=null,currentCall=null;
+let me=null,chatType="",chatId="",unsub=null,peer=null,peerReady=false,myStream=null,currentCall=null;
 let myGroups=[],myUsers=[],filter="all",facing="user",speaker=true,profiles={};
 let audioCtx=null,ringTimer=null,ringOsc=null;
 const $=id=>document.getElementById(id);
 const nm=e=>profiles[e]?.name||e.split("@")[0];
-const pid=e=>"talksaap3-"+e.toLowerCase().replace(/[^a-z0-9]/g,"-");
-const GRADS=[
-"linear-gradient(135deg,#f107a3,#ff8a00)",
-"linear-gradient(135deg,#00d9ff,#7b2ff7)",
-"linear-gradient(135deg,#00e676,#00b0ff)",
-"linear-gradient(135deg,#ffea00,#ff6d00)",
-"linear-gradient(135deg,#d500f9,#651fff)",
-"linear-gradient(135deg,#ff1744,#f107a3)",
-"linear-gradient(135deg,#00e5ff,#00e676)",
-"linear-gradient(135deg,#ff9100,#ff1744)"];
+const pid=e=>"talksaap4-"+e.toLowerCase().replace(/[^a-z0-9]/g,"-");
+const GRADS=["linear-gradient(135deg,#f107a3,#ff8a00)","linear-gradient(135deg,#00d9ff,#7b2ff7)","linear-gradient(135deg,#00e676,#00b0ff)","linear-gradient(135deg,#ffea00,#ff6d00)","linear-gradient(135deg,#d500f9,#651fff)","linear-gradient(135deg,#ff1744,#f107a3)","linear-gradient(135deg,#00e5ff,#00e676)","linear-gradient(135deg,#ff9100,#ff1744)"];
 const grad=s=>{let h=0;for(let c of s)h+=c.charCodeAt(0);return GRADS[h%GRADS.length]};
-const avHtml=e=>profiles[e]?.photo
-?"<div class='av'><img src='"+profiles[e].photo+"'></div>"
-:"<div class='av' style='background:"+grad(e)+"'>"+nm(e)[0].toUpperCase()+"</div>";
-
-/* SETTINGS */
-const THEMES=[
-"linear-gradient(160deg,#12002e,#1b0533 40%,#001a33)",
-"linear-gradient(160deg,#002b1a,#003d2b 40%,#001a12)",
-"linear-gradient(160deg,#001a33,#003366 40%,#000d1a)",
-"linear-gradient(160deg,#330011,#4d0026 40%,#1a000d)",
-"linear-gradient(160deg,#1a1a1a,#2b2b2b 40%,#000)"];
-function applyTheme(i){
-document.body.style.background=THEMES[i];
-$("settings").style.background=THEMES[i];
-localStorage.theme=i;
-document.querySelectorAll(".theme").forEach((t,j)=>t.classList.toggle("on",j==i));
-}
-THEMES.forEach((t,i)=>{
-let d=document.createElement("div");d.className="theme";d.style.background=t;
-d.onclick=()=>applyTheme(i);$("themes").appendChild(d)});
+const avHtml=e=>profiles[e]?.photo?"<div class='av'><img src='"+profiles[e].photo+"'></div>":"<div class='av' style='background:"+grad(e)+"'>"+nm(e)[0].toUpperCase()+"</div>";
+const LANG={
+sw:{loginSub:"Ingia au jisajili",login:"INGIA",register:"JISAJILI",search:"Tafuta mtu au group",all:"All",unread:"Unread",fav:"Favourites",groups:"Groups",groupName:"Jina la group",pickPeople:"Chagua watu:",createGroup:"TENGENEZA GROUP",addPhoto:"Weka picha",write:"Andika",myGroups:"GROUP ZANGU 👥",makeCall:"PIGA SIMU 📞",chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",settings:"Settings",yourName:"Jina lako",about:"Kuhusu mimi (about)",saveProfile:"HIFADHI PROFILE",changeNumber:"Badilisha namba ya simu",language:"Lugha",showOnline:"Onyesha niko online",readReceipts:"Alama za kusoma (✓✓)",notifSub:"Sauti za ujumbe na simu",msgSound:"Sauti ya ujumbe",vibrate:"Mtetemo (vibration)",themeSub:"Badilisha rangi ya TalkSaap",storageSub:"Picha na ujumbe",help:"Help",helpSub:"Kuhusu TalkSaap",logout:"Log out",logoutSub:"Toka kwenye akaunti",close:"Funga",typeMsg:"Andika ujumbe...",tapChat:"Bonyeza kuchat...",tapCall:"Bonyeza kupiga video call",people:"watu",mine:"Yangu",saved:"Imehifadhiwa ✅",newNumber:"Andika namba mpya ya simu:",badNumber:"Namba si sahihi, andika kama +2557XXXXXXXX",notReady:"Subiri nukta iwe 🟢 kwanza, kisha piga tena",peerOff:"Yeye hayupo online au hajafungua link mpya 🔴"},
+en:{loginSub:"Log in or register",login:"LOG IN",register:"REGISTER",search:"Search person or group",all:"All",unread:"Unread",fav:"Favourites",groups:"Groups",groupName:"Group name",pickPeople:"Choose people:",createGroup:"CREATE GROUP",addPhoto:"Add photo",write:"Write",myGroups:"MY GROUPS 👥",makeCall:"MAKE A CALL 📞",chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",settings:"Settings",yourName:"Your name",about:"About me",saveProfile:"SAVE PROFILE",changeNumber:"Change phone number",language:"Language",showOnline:"Show I'm online",readReceipts:"Read receipts (✓✓)",notifSub:"Message and call sounds",msgSound:"Message sound",vibrate:"Vibration",themeSub:"Change TalkSaap color",storageSub:"Photos and messages",help:"Help",helpSub:"About TalkSaap",logout:"Log out",logoutSub:"Sign out of account",close:"Close",typeMsg:"Type a message...",tapChat:"Tap to chat...",tapCall:"Tap for video call",people:"people",mine:"Mine",saved:"Saved ✅",newNumber:"Enter new phone number:",badNumber:"Invalid number, use +2557XXXXXXXX",notReady:"Wait for 🟢 first, then call again",peerOff:"They are offline or not on the new link 🔴"}};
+let L=localStorage.lang||"sw";
+const T=k=>LANG[L][k]||k;
+window.setLang=l=>{L=l;localStorage.lang=l;
+document.querySelectorAll("[data-k]").forEach(el=>el.textContent=T(el.dataset.k));
+$("search").placeholder=T("search");$("gname").placeholder=T("groupName");
+$("nameInput").placeholder=T("yourName");$("aboutInput").placeholder=T("about");
+$("text").placeholder=T("typeMsg");
+$("langSub").textContent=l=="sw"?"Kiswahili":"English";
+$("langSw").classList.toggle("on",l=="sw");$("langEn").classList.toggle("on",l=="en");
+if(window.drawChats)window.drawChats();};
+const THEMES=["linear-gradient(160deg,#12002e,#1b0533 40%,#001a33)","linear-gradient(160deg,#002b1a,#003d2b 40%,#001a12)","linear-gradient(160deg,#001a33,#003366 40%,#000d1a)","linear-gradient(160deg,#330011,#4d0026 40%,#1a000d)","linear-gradient(160deg,#1a1a1a,#2b2b2b 40%,#000)"];
+function applyTheme(i){document.body.style.background=THEMES[i];$("settings").style.background=THEMES[i];localStorage.theme=i;document.querySelectorAll(".theme").forEach((t,j)=>t.classList.toggle("on",j==i));}
+THEMES.forEach((t,i)=>{let d=document.createElement("div");d.className="theme";d.style.background=t;d.onclick=()=>applyTheme(i);$("themes").appendChild(d)});
 applyTheme(localStorage.theme||0);
-["online","read","sound","vibrate"].forEach(k=>{
-let el=$("sw"+k[0].toUpperCase()+k.slice(1));
-if(el&&localStorage["set_"+k]!="0")el.classList.add("on")});
-window.toggleSet=(k,el)=>{
-el.classList.toggle("on");
-localStorage["set_"+k]=el.classList.contains("on")?"1":"0"};
+["online","read","sound","vibrate"].forEach(k=>{let el=$("sw"+k[0].toUpperCase()+k.slice(1));if(el&&localStorage["set_"+k]!="0")el.classList.add("on")});
+window.toggleSet=(k,el)=>{el.classList.toggle("on");localStorage["set_"+k]=el.classList.contains("on")?"1":"0"};
 window.openSettings=()=>{$("settings").style.display="block"};
 window.closeSettings=()=>{$("settings").style.display="none"};
-window.toggleBox=id=>{
-let b=$(id);b.style.display=b.style.display=="block"?"none":"block"};
-window.saveProfile=async()=>{
-await setDoc(doc(db,"users",me.email),
-{email:me.email,name:$("nameInput").value.trim(),about:$("aboutInput").value.trim()},
-{merge:true});
-alert("Profile imehifadhiwa ✅")};
-window.changePhoto=inp=>{if(inp.files[0])shrink(inp.files[0],async photo=>{
-await setDoc(doc(db,"users",me.email),{email:me.email,photo},{merge:true});
-alert("Picha imebadilishwa ✅")})};
-
+window.toggleBox=id=>{let b=$(id);b.style.display=b.style.display=="block"?"none":"block"};
+function cleanPhone(p){return p.replace(/[\s-]/g,"")}
+function validPhone(p){return /^\+?\d{9,15}$/.test(cleanPhone(p))}
+window.saveProfile=async()=>{let phone=cleanPhone($("phoneInput").value.trim());
+if(phone&&!validPhone(phone))return alert(T("badNumber"));
+await setDoc(doc(db,"users",me.email),{email:me.email,name:$("nameInput").value.trim(),about:$("aboutInput").value.trim(),phone},{merge:true});alert(T("saved"))};
+window.changeNumber=async()=>{let p=prompt(T("newNumber"),profiles[me.email]?.phone||"+255");
+if(p===null)return;p=cleanPhone(p.trim());
+if(!validPhone(p))return alert(T("badNumber"));
+await setDoc(doc(db,"users",me.email),{email:me.email,phone:p},{merge:true});alert(T("saved")+" 📱 "+p)};
+window.changePhoto=inp=>{if(inp.files[0])shrink(inp.files[0],async photo=>{await setDoc(doc(db,"users",me.email),{email:me.email,photo},{merge:true});alert(T("saved"))})};
 window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};
-window.register=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);alert("Umejisajili!")}catch(e){alert(e.message)}};
-window.logout=()=>{if(confirm("Utoke TalkSaap?")){closeSettings();signOut(auth)}};
-window.tab=t=>{["Chats","Updates","Communities","Calls"].forEach(x=>{
-$("view"+x).classList.toggle("on",x==t);$("nav"+x).classList.toggle("on",x==t)})};
+window.register=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);alert(T("saved"))}catch(e){alert(e.message)}};
+window.logout=()=>{if(confirm(T("logout")+"?")){closeSettings();signOut(auth)}};
+window.tab=t=>{["Chats","Updates","Communities","Calls"].forEach(x=>{$("view"+x).classList.toggle("on",x==t);$("nav"+x).classList.toggle("on",x==t)})};
 window.setFilter=f=>{filter=f;$("fAll").classList.toggle("on",f=="all");$("fGroups").classList.toggle("on",f=="groups");drawChats()};
 window.toggleNew=()=>{tab("Chats");$("newGroup").style.display=$("newGroup").style.display=="block"?"none":"block"};
-window.createGroup=async()=>{
-let name=$("gname").value.trim();if(!name)return alert("Andika jina la group");
-let members=[me.email];
-document.querySelectorAll(".pick input:checked").forEach(c=>members.push(c.value));
+window.createGroup=async()=>{let name=$("gname").value.trim();if(!name)return alert(T("groupName"));
+let members=[me.email];document.querySelectorAll(".pick input:checked").forEach(c=>members.push(c.value));
 await addDoc(collection(db,"groups"),{name,owner:me.email,members,createdAt:serverTimestamp()});
-$("gname").value="";$("newGroup").style.display="none";alert("Group limetengenezwa ✅")};
-function shrink(f,cb){let img=new Image();
-img.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,700/img.width);
-c.width=img.width*s;c.height=img.height*s;
-c.getContext("2d").drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.6))};
-img.src=URL.createObjectURL(f)}
-window.addStatusPhoto=inp=>{if(inp.files[0])shrink(inp.files[0],async image=>{
-await addDoc(collection(db,"statuses"),{email:me.email,image,text:"",createdAt:serverTimestamp()});alert("Status imewekwa ✅")})};
-window.addStatusText=async()=>{let t=prompt("Andika status yako:");if(t)
-await addDoc(collection(db,"statuses"),{email:me.email,image:"",text:t,createdAt:serverTimestamp()})};
-window.viewStatus=s=>{$("statusWho").textContent=nm(s.email);
-$("statusImg").src=s.image||"";$("statusImg").style.display=s.image?"block":"none";
-$("statusText").textContent=s.text||"";$("statusView").style.display="flex"};
+$("gname").value="";$("newGroup").style.display="none";alert(T("saved"))};
+function shrink(f,cb){let img=new Image();img.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,700/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.6))};img.src=URL.createObjectURL(f)}
+window.addStatusPhoto=inp=>{if(inp.files[0])shrink(inp.files[0],async image=>{await addDoc(collection(db,"statuses"),{email:me.email,image,text:"",createdAt:serverTimestamp()});alert(T("saved"))})};
+window.addStatusText=async()=>{let t=prompt("Status:");if(t)await addDoc(collection(db,"statuses"),{email:me.email,image:"",text:t,createdAt:serverTimestamp()})};
+window.viewStatus=s=>{$("statusWho").textContent=nm(s.email);$("statusImg").src=s.image||"";$("statusImg").style.display=s.image?"block":"none";$("statusText").textContent=s.text||"";$("statusView").style.display="flex"};
 async function save(data){data.email=me.email;data.createdAt=serverTimestamp();
 if(chatType=="group"){data.groupId=chatId;await addDoc(collection(db,"groupMessages"),data)}
 else{data.chatId=[me.email,chatId].sort().join("_");await addDoc(collection(db,"privateMessages"),data)}}
 window.sendMsg=async()=>{let t=$("text").value.trim();if(!t)return;$("text").value="";await save({text:t})};
 window.sendPhoto=inp=>{if(inp.files[0])shrink(inp.files[0],image=>save({text:"",image}))};
 function render(a){$("msgs").innerHTML="";
-a.forEach(m=>{let d=document.createElement("div");
-d.className="msg "+(m.email==me.email?"me":"other");
+a.forEach(m=>{let d=document.createElement("div");d.className="msg "+(m.email==me.email?"me":"other");
 let tm=m.createdAt?new Date(m.createdAt.seconds*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
 d.innerHTML="<div class='name'>"+nm(m.email)+"</div>"+(m.image?"<img src='"+m.image+"'>":"")+(m.text||"")+"<div class='time'>"+tm+"</div>";
 $("msgs").appendChild(d)});$("msgs").scrollTop=$("msgs").scrollHeight}
 function listen(){if(unsub)unsub();
-let q=chatType=="group"?query(collection(db,"groupMessages"),where("groupId","==",chatId))
-:query(collection(db,"privateMessages"),where("chatId","==",[me.email,chatId].sort().join("_")));
-unsub=onSnapshot(q,s=>{let a=[];s.forEach(d=>a.push(d.data()));
-a.sort((x,y)=>(x.createdAt?.seconds||0)-(y.createdAt?.seconds||0));render(a)})}
+let q=chatType=="group"?query(collection(db,"groupMessages"),where("groupId","==",chatId)):query(collection(db,"privateMessages"),where("chatId","==",[me.email,chatId].sort().join("_")));
+unsub=onSnapshot(q,s=>{let a=[];s.forEach(d=>a.push(d.data()));a.sort((x,y)=>(x.createdAt?.seconds||0)-(y.createdAt?.seconds||0));render(a)})}
 function show(){$("main").style.display="none";$("win").style.display="flex";listen()}
-window.openGroup=g=>{chatType="group";chatId=g.id;$("ctitle").textContent=g.name;
-$("cav").innerHTML="👥";$("cav").style.background=grad(g.name);
-$("csub").textContent=g.members.map(nm).join(", ");
-$("voiceBtn").style.display="none";$("videoBtn").style.display="none";show()};
-window.openPrivate=e=>{chatType="private";chatId=e;$("ctitle").textContent=nm(e);
-$("cav").innerHTML=profiles[e]?.photo?"<img src='"+profiles[e].photo+"'>":nm(e)[0].toUpperCase();
-$("cav").style.background=grad(e);
-$("csub").textContent=profiles[e]?.about||"online";
-$("voiceBtn").style.display="block";$("videoBtn").style.display="block";show()};
+window.openGroup=g=>{chatType="group";chatId=g.id;$("ctitle").textContent=g.name;$("cav").innerHTML="👥";$("cav").style.background=grad(g.name);$("csub").textContent=g.members.map(nm).join(", ");$("voiceBtn").style.display="none";$("videoBtn").style.display="none";show()};
+window.openPrivate=e=>{chatType="private";chatId=e;$("ctitle").textContent=nm(e);$("cav").innerHTML=profiles[e]?.photo?"<img src='"+profiles[e].photo+"'>":nm(e)[0].toUpperCase();$("cav").style.background=grad(e);$("csub").textContent=profiles[e]?.phone||profiles[e]?.about||"online";$("voiceBtn").style.display="block";$("videoBtn").style.display="block";show()};
 window.closeChat=()=>{$("win").style.display="none";$("main").style.display="flex"};
-window.drawChats=()=>{let q=($("search").value||"").toLowerCase();$("chatList").innerHTML="";
-myGroups.filter(g=>g.name.toLowerCase().includes(q)).forEach(g=>{
-let d=document.createElement("div");d.className="chat";d.onclick=()=>openGroup(g);
-d.innerHTML="<div class='av' style='background:"+grad(g.name)+"'>👥</div><div class='info'><b>"+g.name+"</b><span>"+g.members.length+" watu</span></div>";
-$("chatList").appendChild(d)});
-if(filter!="groups")myUsers.filter(e=>nm(e).toLowerCase().includes(q)).forEach(e=>{
-let d=document.createElement("div");d.className="chat";d.onclick=()=>openPrivate(e);
-d.innerHTML=avHtml(e)+"<div class='info'><b>"+nm(e)+"</b><span>"+(profiles[e]?.about||"Bonyeza kuchat...")+"</span></div>";
-$("chatList").appendChild(d)})};
-function beep(){
-if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-audioCtx.resume();
-let o=audioCtx.createOscillator(),g=audioCtx.createGain();
-o.frequency.value=440;g.gain.value=0.15;
-o.connect(g);g.connect(audioCtx.destination);
-o.start();ringOsc=o;
-setTimeout(()=>{try{o.stop()}catch(e){}},1200);
-}
+window.drawChats=()=>{if(!$("chatList"))return;let q=($("search").value||"").toLowerCase();$("chatList").innerHTML="";
+myGroups.filter(g=>g.name.toLowerCase().includes(q)).forEach(g=>{let d=document.createElement("div");d.className="chat";d.onclick=()=>openGroup(g);
+d.innerHTML="<div class='av' style='background:"+grad(g.name)+"'>👥</div><div class='info'><b>"+g.name+"</b><span>"+g.members.length+" "+T("people")+"</span></div>";$("chatList").appendChild(d)});
+if(filter!="groups")myUsers.filter(e=>nm(e).toLowerCase().includes(q)).forEach(e=>{let d=document.createElement("div");d.className="chat";d.onclick=()=>openPrivate(e);
+d.innerHTML=avHtml(e)+"<div class='info'><b>"+nm(e)+"</b><span>"+(profiles[e]?.about||profiles[e]?.phone||T("tapChat"))+"</span></div>";$("chatList").appendChild(d)})};
+function beep(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();
+let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=440;g.gain.value=0.15;
+o.connect(g);g.connect(audioCtx.destination);o.start();ringOsc=o;setTimeout(()=>{try{o.stop()}catch(e){}},1200);}
 function startRing(){stopRing();beep();ringTimer=setInterval(beep,3000)}
-function stopRing(){
-if(ringTimer)clearInterval(ringTimer);ringTimer=null;
-if(ringOsc){try{ringOsc.stop()}catch(e){}ringOsc=null}
-}
-function showRemote(stream){
-stopRing();
-$("remote").srcObject=stream;$("remote").style.display="block";
-$("remote").muted=false;$("remote").volume=1;
-$("remote").play().catch(()=>{});
-$("local").classList.add("pip");
-$("callState").textContent="Mnaongea sasa ✅";
-}
-function setupCall(call,name,ring){
-currentCall=call;$("callWin").style.display="block";
-$("callName").textContent=name;$("callState").textContent="Calling...";
-$("remote").style.display="none";$("local").classList.remove("pip");
-if(ring)startRing();
-call.on("stream",showRemote);
-if(call.peerConnection){
-call.peerConnection.ontrack=e=>{if(e.streams[0])showRemote(e.streams[0])};
-call.peerConnection.oniceconnectionstatechange=()=>{
-let s=call.peerConnection.iceConnectionState;
-if(s=="connected"||s=="completed"){stopRing();$("callState").textContent="Mnaongea sasa ✅"}
-if(s=="failed"){stopRing();$("callState").textContent="Mtandao umekataa ❌"}
-};
-}
-call.on("close",()=>endCall());
-}
-async function getMedia(video){
-return navigator.mediaDevices.getUserMedia({
-audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
-video:video?{facingMode:facing,width:{ideal:640},height:{ideal:854}}:false});
-}
+function stopRing(){if(ringTimer)clearInterval(ringTimer);ringTimer=null;if(ringOsc){try{ringOsc.stop()}catch(e){}ringOsc=null}}
+function showRemote(stream){stopRing();$("remote").srcObject=stream;$("remote").style.display="block";$("remote").muted=false;$("remote").volume=1;$("remote").play().catch(()=>{});$("local").classList.add("pip");$("callState").textContent="✅";}
+function setupCall(call,name,ring){currentCall=call;$("callWin").style.display="block";$("callName").textContent=name;$("callState").textContent="Calling...";$("remote").style.display="none";$("local").classList.remove("pip");
+if(ring)startRing();call.on("stream",showRemote);
+if(call.peerConnection){call.peerConnection.ontrack=e=>{if(e.streams[0])showRemote(e.streams[0])};
+call.peerConnection.oniceconnectionstatechange=()=>{let s=call.peerConnection.iceConnectionState;
+if(s=="connected"||s=="completed"){stopRing();$("callState").textContent="✅"}
+if(s=="failed"){stopRing();$("callState").textContent="❌"}};}
+call.on("close",()=>endCall());}
+async function getMedia(){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{facingMode:facing,width:{ideal:640},height:{ideal:854}}});}
 window.startCall=async(video)=>{
-try{
-myStream=await getMedia(true);
+if(!peerReady)return alert(T("notReady"));
+try{myStream=await getMedia();
 if(!video)myStream.getVideoTracks().forEach(t=>t.enabled=false);
 $("local").srcObject=myStream;$("local").play().catch(()=>{});
-setupCall(peer.call(pid(chatId),myStream),nm(chatId),true);
-}catch(e){alert("Ruhusu camera na microphone: "+e.message)}
-};
+let call=peer.call(pid(chatId),myStream,{metadata:{from:me.email,name:nm(me.email)}});
+if(!call)return alert(T("peerOff"));
+setupCall(call,nm(chatId),true);
+setTimeout(()=>{if(currentCall&&$("callState").textContent=="Calling...")$("callState").textContent=T("peerOff")},20000);
+}catch(e){alert(e.message)}};
 window.callUser=e=>{chatId=e;startCall(true)};
-window.toggleMic=()=>{let t=myStream?.getAudioTracks()[0];if(!t)return;
-t.enabled=!t.enabled;$("micBtn").textContent=t.enabled?"🎤":"🔇";
-$("micBtn").classList.toggle("off",!t.enabled)};
-window.toggleCam=()=>{let t=myStream?.getVideoTracks()[0];if(!t)return;
-t.enabled=!t.enabled;$("camBtn").textContent=t.enabled?"🎥":"🚫";
-$("camBtn").classList.toggle("off",!t.enabled)};
-window.toggleSpeaker=()=>{speaker=!speaker;
-$("remote").muted=!speaker;$("remote").volume=speaker?1:0.2;
-$("speakerBtn").textContent=speaker?"🔊":"🔈"};
-window.flipCamera=async()=>{
-facing=facing=="user"?"environment":"user";
-try{
-let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});
+window.toggleMic=()=>{let t=myStream?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$("micBtn").textContent=t.enabled?"🎤":"🔇";$("micBtn").classList.toggle("off",!t.enabled)};
+window.toggleCam=()=>{let t=myStream?.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$("camBtn").textContent=t.enabled?"🎥":"🚫";$("camBtn").classList.toggle("off",!t.enabled)};
+window.toggleSpeaker=()=>{speaker=!speaker;$("remote").muted=!speaker;$("remote").volume=speaker?1:0.2;$("speakerBtn").textContent=speaker?"🔊":"🔈"};
+window.flipCamera=async()=>{facing=facing=="user"?"environment":"user";
+try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});
 let track=s.getVideoTracks()[0],old=myStream.getVideoTracks()[0];
-myStream.removeTrack(old);old.stop();myStream.addTrack(track);
-$("local").srcObject=myStream;
+myStream.removeTrack(old);old.stop();myStream.addTrack(track);$("local").srcObject=myStream;
 $("local").style.transform=facing=="user"?"scaleX(-1)":"none";
 let sender=currentCall?.peerConnection?.getSenders().find(x=>x.track?.kind=="video");
-if(sender)sender.replaceTrack(track);
-}catch(e){alert("Camera ya nyuma haikupatikana")}};
-window.endCall=()=>{
-stopRing();
-if(currentCall)currentCall.close();
+if(sender)sender.replaceTrack(track);}catch(e){alert(e.message)}};
+window.endCall=()=>{stopRing();if(currentCall)currentCall.close();
 if(myStream)myStream.getTracks().forEach(t=>t.stop());
-currentCall=null;myStream=null;
-$("remote").srcObject=null;$("local").srcObject=null;
-$("callWin").style.display="none";
-};
+currentCall=null;myStream=null;$("remote").srcObject=null;$("local").srcObject=null;$("callWin").style.display="none";};
 function initPeer(){
 if(peer)peer.destroy();
-peer=new Peer(pid(me.email),{config:{iceServers:[
+peerReady=false;$("peerDot").textContent="🔴";
+peer=new Peer(pid(me.email),{host:"0.peerjs.com",port:443,path:"/",secure:true,config:{iceServers:[
 {urls:"stun:stun.l.google.com:19302"},
+{urls:"stun:stun1.l.google.com:19302"},
 {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
 {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
 {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}
 ]}});
+peer.on("open",()=>{peerReady=true;$("peerDot").textContent="🟢"});
+peer.on("disconnected",()=>{peerReady=false;$("peerDot").textContent="🔴";peer.reconnect()});
+peer.on("error",e=>{
+if(e.type=="unavailable-id"){setTimeout(initPeer,3000)}
+else if(e.type=="peer-unavailable"){stopRing();alert(T("peerOff"));endCall()}
+else alert("Peer: "+e.type)});
 peer.on("call",async call=>{
 startRing();
-let ok=confirm("📞 Video call inakuja, upokee?");
-stopRing();if(!ok)return;
-try{
-myStream=await getMedia(true);
-$("local").srcObject=myStream;$("local").play().catch(()=>{});
-call.answer(myStream);setupCall(call,"Inakuja...",false);
-$("callState").textContent="Inaunganisha...";
-}catch(e){alert("Ruhusu camera na microphone: "+e.message)}
-});
+let who=call.metadata?.name||"📞";
+let ok=confirm("📞 "+who+" - Video call?");
+stopRing();if(!ok){call.close();return}
+try{myStream=await getMedia();$("local").srcObject=myStream;$("local").play().catch(()=>{});
+call.answer(myStream);setupCall(call,who,false);}catch(e){alert(e.message)}});
 }
-onAuthStateChanged(auth,async u=>{
-me=u;
-if(u){
-$("login").style.display="none";$("main").style.display="flex";initPeer();
+setLang(L);
+onAuthStateChanged(auth,async u=>{me=u;
+if(u){$("login").style.display="none";$("main").style.display="flex";initPeer();
 $("myEmail").textContent=u.email;
 try{await setDoc(doc(db,"users",u.email),{email:u.email},{merge:true})}catch(e){}
-onSnapshot(collection(db,"statuses"),s=>{
-let a=[],limit=Date.now()/1000-86400;
+onSnapshot(collection(db,"statuses"),s=>{let a=[],limit=Date.now()/1000-86400;
 s.forEach(d=>{let x=d.data();if(x.createdAt?.seconds>limit)a.push(x)});
-a.sort((x,y)=>y.createdAt.seconds-x.createdAt.seconds);
-$("statuses").innerHTML="";
+a.sort((x,y)=>y.createdAt.seconds-x.createdAt.seconds);$("statuses").innerHTML="";
 a.forEach(x=>{let d=document.createElement("div");d.className="st";d.onclick=()=>viewStatus(x);
-d.innerHTML="<div class='ring'><div>"+(x.image?"<img src='"+x.image+"'>":"💬")+"</div></div><small>"+(x.email==u.email?"Yangu":nm(x.email))+"</small>";
-$("statuses").appendChild(d)})});
-onSnapshot(collection(db,"users"),s=>{
-myUsers=[];profiles={};$("pickUsers").innerHTML="";$("callList").innerHTML="";
+d.innerHTML="<div class='ring'><div>"+(x.image?"<img src='"+x.image+"'>":"💬")+"</div></div><small>"+(x.email==u.email?T("mine"):nm(x.email))+"</small>";$("statuses").appendChild(d)})});
+onSnapshot(collection(db,"users"),s=>{myUsers=[];profiles={};$("pickUsers").innerHTML="";$("callList").innerHTML="";
 s.forEach(d=>{let x=d.data();profiles[x.email]=x});
 let mine=profiles[u.email]||{};
-$("myName").textContent=mine.name||nm(u.email);
-$("myAbout").textContent=mine.about||"Bonyeza picha kubadilisha";
-$("nameInput").value=mine.name||"";
-$("aboutInput").value=mine.about||"";
-$("myAv").innerHTML=mine.photo?"<img src='"+mine.photo+"'>":nm(u.email)[0].toUpperCase();
-$("myAv").style.background=grad(u.email);
-Object.keys(profiles).forEach(email=>{
-if(email==u.email)return;myUsers.push(email);
+$("myName").textContent=mine.name||nm(u.email);$("myAbout").textContent=mine.about||"";
+$("myPhone").textContent=mine.phone?"📱 "+mine.phone:"";$("phoneSub").textContent=mine.phone||"+255...";
+$("nameInput").value=mine.name||"";$("aboutInput").value=mine.about||"";$("phoneInput").value=mine.phone||"";
+$("myAv").innerHTML=mine.photo?"<img src='"+mine.photo+"'>":nm(u.email)[0].toUpperCase();$("myAv").style.background=grad(u.email);
+Object.keys(profiles).forEach(email=>{if(email==u.email)return;myUsers.push(email);
 let p=document.createElement("label");p.className="pick";
-p.innerHTML="<input type='checkbox' value='"+email+"'> "+nm(email);
-$("pickUsers").appendChild(p);
+p.innerHTML="<input type='checkbox' value='"+email+"'> "+nm(email);$("pickUsers").appendChild(p);
 let c=document.createElement("div");c.className="chat";c.onclick=()=>callUser(email);
-c.innerHTML=avHtml(email)+"<div class='info'><b>"+nm(email)+"</b><span>Bonyeza kupiga video call</span></div><div>🎥</div>";
-$("callList").appendChild(c)});drawChats()});
-onSnapshot(query(collection(db,"groups"),where("members","array-contains",u.email)),s=>{
-myGroups=[];$("groups").innerHTML="";
+c.innerHTML=avHtml(email)+"<div class='info'><b>"+nm(email)+"</b><span>"+(profiles[email]?.phone||T("tapCall"))+"</span></div><div>🎥</div>";$("callList").appendChild(c)});drawChats()});
+onSnapshot(query(collection(db,"groups"),where("members","array-contains",u.email)),s=>{myGroups=[];$("groups").innerHTML="";
 s.forEach(d=>{let g={id:d.id,...d.data()};myGroups.push(g);
 let div=document.createElement("div");div.className="chat";div.onclick=()=>openGroup(g);
-div.innerHTML="<div class='av' style='background:"+grad(g.name)+"'>👥</div><div class='info'><b>"+g.name+"</b><span>"+g.members.map(nm).join(", ")+"</span></div>";
-$("groups").appendChild(div)});drawChats()});
-}else{$("login").style.display="block";$("main").style.display="none"}
-});
+div.innerHTML="<div class='av' style='background:"+grad(g.name)+"'>👥</div><div class='info'><b>"+g.name+"</b><span>"+g.members.map(nm).join(", ")+"</span></div>";$("groups").appendChild(div)});drawChats()});
+}else{$("login").style.display="block";$("main").style.display="none"}});
 </script>
 </body></html>
