@@ -13,15 +13,13 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 .btn2{background:#202c33;color:#00a884;border:1px solid #00a884}
 #main{display:none;flex-direction:column;height:100dvh}
 .top{padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:center}
-.top h1{margin:0;font-size:26px}
-.top button{background:none;border:0;color:#fff;font-size:22px}
+.top h1{margin:0;font-size:26px}.top button{background:none;border:0;color:#fff;font-size:22px}
 .search{margin:8px 14px;background:#202c33;border-radius:28px;padding:4px 16px;display:flex;align-items:center;gap:8px}
 .search input{background:none;border:0;margin:0;padding:10px 0}
 .filters{display:flex;gap:8px;padding:10px 14px;overflow-x:auto}
 .chip{padding:8px 16px;border-radius:20px;border:1px solid #2a3942;background:none;color:#8696a0;white-space:nowrap}
 .chip.on{background:#0a332c;color:#00d9a5}
-.view{flex:1;overflow-y:auto;padding-bottom:90px;display:none}
-.view.on{display:block}
+.view{flex:1;overflow-y:auto;padding-bottom:90px;display:none}.view.on{display:block}
 .chat{display:flex;gap:14px;padding:12px 16px;align-items:center}
 .av{width:52px;height:52px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;flex-shrink:0}
 .info{flex:1;min-width:0}.info b{display:block;font-size:17px}
@@ -34,8 +32,7 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 .nav button.on{color:#fff}.nav button.on span{background:#0a332c}
 #win{display:none;flex-direction:column;height:100dvh}
 .chead{background:#202c33;padding:10px;display:flex;align-items:center;gap:10px}
-.chead button{background:none;border:0;color:#fff;font-size:20px}
-.chead .sp{flex:1}
+.chead button{background:none;border:0;color:#fff;font-size:20px}.chead .sp{flex:1}
 #msgs{flex:1;overflow-y:auto;padding:14px}
 .msg{max-width:78%;padding:8px 10px;border-radius:8px;margin:6px 0;background:#202c33;clear:both}
 .me{background:#005c4b;float:right}.other{float:left}
@@ -46,11 +43,6 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 .bar input{flex:1;border-radius:25px;margin:0}
 .bar button{width:48px;height:48px;border-radius:50%;border:0;background:#00a884;color:#fff;font-size:18px;flex-shrink:0}
 .bar label{font-size:24px;padding:6px}
-#callWin{display:none;position:fixed;inset:0;background:#000;z-index:99;flex-direction:column;align-items:center;justify-content:center}
-#remote{width:100%;height:72%;object-fit:cover;background:#111}
-#local{width:110px;height:150px;object-fit:cover;position:absolute;top:50px;right:15px;border-radius:12px;border:2px solid #fff;z-index:2}
-#callName{font-size:20px;margin:14px;text-align:center}
-#endBtn{width:65px;height:65px;border-radius:50%;border:0;background:red;color:#fff;font-size:28px}
 #newGroup{display:none;padding:16px;background:#202c33;margin:10px;border-radius:12px}
 .pick{display:flex;align-items:center;gap:10px;padding:10px 0}
 .pick input{width:22px;height:22px;margin:0}
@@ -63,14 +55,29 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 #statusView img{max-width:100%;max-height:75%;border-radius:12px}
 #statusText{font-size:30px;font-weight:bold}
 #statusView button{margin-top:20px;padding:12px 30px;border:0;border-radius:25px;background:#00a884;color:#fff}
+/* CALL KAMA WHATSAPP */
+#callWin{display:none;position:fixed;inset:0;background:#000;z-index:99;overflow:hidden}
+#remote,#local{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#remote{display:none}
+#local{transform:scaleX(-1)}
+#local.pip{inset:auto;top:90px;right:14px;width:105px;height:150px;border-radius:14px;border:2px solid rgba(255,255,255,.7);z-index:3}
+#callTop{position:absolute;top:0;left:0;right:0;padding:28px 20px;text-align:center;z-index:4;text-shadow:0 1px 6px #000}
+#callName{font-size:22px;font-weight:bold}
+#callState{font-size:15px;color:#ddd;margin-top:3px}
+#sideBtns{position:absolute;top:70px;right:14px;display:flex;flex-direction:column;gap:14px;z-index:4}
+#sideBtns button{width:54px;height:54px;border-radius:50%;border:0;background:rgba(20,30,35,.75);color:#fff;font-size:22px}
+#callBar{position:absolute;left:14px;right:14px;bottom:26px;background:rgba(20,30,35,.92);border-radius:45px;padding:10px;display:flex;justify-content:space-around;align-items:center;z-index:4}
+#callBar button{width:56px;height:56px;border-radius:50%;border:0;background:#2a3942;color:#fff;font-size:23px}
+#callBar #speakerBtn{background:#fff;color:#111}
+#callBar #endBtn{background:#ff2d3f;font-size:26px}
+#callBar button.off{background:#ff2d3f}
 </style></head><body>
-<div id="login">
-<h1>💬 TalkSaap</h1><p>Ingia au jisajili</p>
+<div id="login"><h1>💬 TalkSaap</h1><p>Ingia au jisajili</p>
 <input id="email" type="email" placeholder="Email yako">
 <input id="pass" type="password" placeholder="Password">
 <button class="btn" onclick="login()">INGIA</button>
-<button class="btn btn2" onclick="register()">JISAJILI</button>
-</div>
+<button class="btn btn2" onclick="register()">JISAJILI</button></div>
+
 <div id="main">
 <div class="top"><h1>TalkSaap</h1><div>📷 <button onclick="logout()">⋮</button></div></div>
 <div class="search">🔍<input id="search" placeholder="Tafuta mtu au group" oninput="drawChats()"></div>
@@ -78,8 +85,7 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 <button class="chip on" id="fAll" onclick="setFilter('all')">All</button>
 <button class="chip">Unread</button><button class="chip">Favourites</button>
 <button class="chip" id="fGroups" onclick="setFilter('groups')">Groups</button>
-<button class="chip" onclick="toggleNew()">+</button>
-</div>
+<button class="chip" onclick="toggleNew()">+</button></div>
 <div id="viewChats" class="view on">
 <div id="newGroup"><input id="gname" placeholder="Jina la group">
 <p>Chagua watu:</p><div id="pickUsers"></div>
@@ -100,26 +106,38 @@ input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #
 <button id="navCommunities" onclick="tab('Communities')"><span>👥</span>Communities</button>
 <button id="navCalls" onclick="tab('Calls')"><span>📞</span>Calls</button>
 </div></div>
+
 <div id="win">
 <div class="chead"><button onclick="closeChat()">←</button>
 <div class="av" id="cav">👥</div>
-<div><b id="ctitle"></b><br><small id="csub">online</small></div>
-<div class="sp"></div>
+<div><b id="ctitle"></b><br><small id="csub">online</small></div><div class="sp"></div>
 <button id="voiceBtn" onclick="startCall(false)">📞</button>
 <button id="videoBtn" onclick="startCall(true)">🎥</button></div>
 <div id="msgs"></div>
 <div class="bar"><label>📷<input type="file" accept="image/*" hidden onchange="sendPhoto(this)"></label>
 <input id="text" placeholder="Andika ujumbe..."><button onclick="sendMsg()">➤</button></div>
 </div>
+
 <div id="callWin">
 <video id="remote" autoplay playsinline></video>
 <video id="local" autoplay playsinline muted></video>
-<div id="callName">Inaunganisha...</div>
+<div id="callTop"><div id="callName">...</div><div id="callState">Calling...</div></div>
+<div id="sideBtns">
+<button onclick="alert('Kuongeza mtu inakuja')">👤+</button>
+<button onclick="flipCamera()">🔄</button>
+<button onclick="alert('Effects zinakuja ✨')">✨</button>
+</div>
+<div id="callBar">
+<button onclick="alert('TalkSaap call')">•••</button>
+<button id="speakerBtn" onclick="toggleSpeaker()">🔊</button>
+<button id="camBtn" onclick="toggleCam()">🎥</button>
+<button id="micBtn" onclick="toggleMic()">🎤</button>
 <button id="endBtn" onclick="endCall()">📞</button>
-</div>
+</div></div>
+
 <div id="statusView" onclick="this.style.display='none'">
-<b id="statusWho"></b><br><img id="statusImg"><div id="statusText"></div><button>Funga</button>
-</div>
+<b id="statusWho"></b><br><img id="statusImg"><div id="statusText"></div><button>Funga</button></div>
+
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -127,10 +145,10 @@ import{getFirestore,collection,addDoc,query,onSnapshot,serverTimestamp,where,doc
 const cfg={apiKey:"AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 let me=null,chatType="",chatId="",unsub=null,peer=null,myStream=null,currentCall=null;
-let myGroups=[],myUsers=[],filter="all";
+let myGroups=[],myUsers=[],filter="all",facing="user",speaker=true;
 const $=id=>document.getElementById(id);
 const nm=e=>e.split("@")[0];
-const pid=e=>"talksaap2-"+e.toLowerCase().replace(/[^a-z0-9]/g,"-");
+const pid=e=>"talksaap3-"+e.toLowerCase().replace(/[^a-z0-9]/g,"-");
 window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};
 window.register=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);alert("Umejisajili!")}catch(e){alert(e.message)}};
 window.logout=()=>{if(confirm("Utoke TalkSaap?"))signOut(auth)};
@@ -190,43 +208,75 @@ let d=document.createElement("div");d.className="chat";d.onclick=()=>openPrivate
 d.innerHTML="<div class='av'>"+nm(e)[0].toUpperCase()+"</div><div class='info'><b>"+nm(e)+"</b><span>Bonyeza kuchat...</span></div>";
 $("chatList").appendChild(d)})};
 
+/* CALL */
 function showRemote(stream){
-$("remote").srcObject=stream;
+$("remote").srcObject=stream;$("remote").style.display="block";
 $("remote").muted=false;$("remote").volume=1;
 $("remote").play().catch(()=>{});
-$("callName").textContent="Mnaongea sasa ✅";
+$("local").classList.add("pip");
+$("callState").textContent="Mnaongea sasa ✅";
 }
-function setupCall(call){
-currentCall=call;$("callWin").style.display="flex";
-$("callName").textContent="Inaunganisha, subiri...";
+function setupCall(call,name){
+currentCall=call;$("callWin").style.display="block";
+$("callName").textContent=name;$("callState").textContent="Calling...";
+$("remote").style.display="none";$("local").classList.remove("pip");
 call.on("stream",showRemote);
 if(call.peerConnection){
 call.peerConnection.ontrack=e=>{if(e.streams[0])showRemote(e.streams[0])};
 call.peerConnection.oniceconnectionstatechange=()=>{
 let s=call.peerConnection.iceConnectionState;
-if(s=="connected"||s=="completed")$("callName").textContent="Mnaongea sasa ✅";
-if(s=="failed")$("callName").textContent="Mtandao umekataa, kata ujaribu tena ❌";
+if(s=="connected"||s=="completed")$("callState").textContent="Mnaongea sasa ✅";
+if(s=="failed")$("callState").textContent="Mtandao umekataa ❌ kata ujaribu tena";
 };
 }
 call.on("close",()=>endCall());
-call.on("error",e=>alert("Call error: "+e.type));
 }
 async function getMedia(video){
 return navigator.mediaDevices.getUserMedia({
-audio:{echoCancellation:true,noiseSuppression:true},
-video:video?{facingMode:"user",width:{ideal:640},height:{ideal:480}}:false
-});
+audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+video:video?{facingMode:facing,width:{ideal:640},height:{ideal:854}}:false});
 }
 window.startCall=async(video)=>{
 try{
-myStream=await getMedia(video);
-$("local").srcObject=myStream;$("local").style.display=video?"block":"none";
-$("local").play().catch(()=>{});
-$("callName").textContent="Inampigia "+nm(chatId)+"...";
-setupCall(peer.call(pid(chatId),myStream));
+myStream=await getMedia(true);
+if(!video)myStream.getVideoTracks().forEach(t=>t.enabled=false);
+$("local").srcObject=myStream;$("local").play().catch(()=>{});
+setupCall(peer.call(pid(chatId),myStream),nm(chatId));
 }catch(e){alert("Ruhusu camera na microphone: "+e.message)}
 };
 window.callUser=e=>{chatId=e;startCall(true)};
+window.toggleMic=()=>{
+let t=myStream?.getAudioTracks()[0];if(!t)return;
+t.enabled=!t.enabled;
+$("micBtn").textContent=t.enabled?"🎤":"🔇";
+$("micBtn").classList.toggle("off",!t.enabled);
+};
+window.toggleCam=()=>{
+let t=myStream?.getVideoTracks()[0];if(!t)return;
+t.enabled=!t.enabled;
+$("camBtn").textContent=t.enabled?"🎥":"🚫";
+$("camBtn").classList.toggle("off",!t.enabled);
+};
+window.toggleSpeaker=()=>{
+speaker=!speaker;
+$("remote").muted=!speaker;$("remote").volume=speaker?1:0.2;
+$("speakerBtn").textContent=speaker?"🔊":"🔈";
+$("speakerBtn").style.background=speaker?"#fff":"#2a3942";
+$("speakerBtn").style.color=speaker?"#111":"#fff";
+};
+window.flipCamera=async()=>{
+facing=facing=="user"?"environment":"user";
+try{
+let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});
+let track=s.getVideoTracks()[0];
+let old=myStream.getVideoTracks()[0];
+myStream.removeTrack(old);old.stop();myStream.addTrack(track);
+$("local").srcObject=myStream;
+$("local").style.transform=facing=="user"?"scaleX(-1)":"none";
+let sender=currentCall?.peerConnection?.getSenders().find(x=>x.track?.kind=="video");
+if(sender)sender.replaceTrack(track);
+}catch(e){alert("Camera ya nyuma haikupatikana")}
+};
 window.endCall=()=>{
 if(currentCall)currentCall.close();
 if(myStream)myStream.getTracks().forEach(t=>t.stop());
@@ -244,15 +294,14 @@ peer=new Peer(pid(me.email),{config:{iceServers:[
 {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}
 ]}});
 peer.on("call",async call=>{
-let video=confirm("📞 Call inakuja!\nOK = Video call\nCancel = Voice call tu");
+if(!confirm("📞 Video call inakuja, upokee?"))return;
 try{
-myStream=await getMedia(video);
-$("local").srcObject=myStream;$("local").style.display=video?"block":"none";
-$("local").play().catch(()=>{});
-call.answer(myStream);setupCall(call);
+myStream=await getMedia(true);
+$("local").srcObject=myStream;$("local").play().catch(()=>{});
+call.answer(myStream);setupCall(call,"Inakuja...");
+$("callState").textContent="Inaunganisha...";
 }catch(e){alert("Ruhusu camera na microphone: "+e.message)}
 });
-peer.on("error",e=>console.log(e.type));
 }
 onAuthStateChanged(auth,async u=>{
 me=u;
