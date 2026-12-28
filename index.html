@@ -5,9 +5,13 @@
 <title>TalkSaap</title>
 <script>
 window.onerror=function(m){alert("KOSA: "+m)};
+window.addEventListener("unhandledrejection",function(e){alert("KOSA: "+e.reason)});
 window.login=function(){alert("App bado inapakia, subiri sekunde 10")};
 window.register=window.login;
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial}
 body{margin:0;color:#fff;background:linear-gradient(160deg,#12002e,#1b0533 40%,#001a33)}
@@ -184,9 +188,9 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <div class="sitem"><div class="ic">🎨</div>
 <div><b data-k="chats">Chats</b><span data-k="themeSub">Badilisha rangi ya TalkSaap</span></div></div>
 <div class="themes" id="themes"></div>
-<div class="sitem" onclick="alert('TalkSaap ☁️ Firebase')">
+<div class="sitem" onclick="alert('TalkSaap Firebase')">
 <div class="ic">💾</div><div><b>Storage</b><span data-k="storageSub">Picha na ujumbe</span></div></div>
-<div class="sitem" onclick="alert('TalkSaap v1.4\\nKelvin 🇹🇿')">
+<div class="sitem" onclick="alert('TalkSaap v1.5 Kelvin')">
 <div class="ic">❓</div><div><b data-k="help">Help</b><span data-k="helpSub">Kuhusu TalkSaap</span></div></div>
 <div class="sitem" onclick="logout()"><div class="ic">🚪</div>
 <div><b class="logout" data-k="logout">Log out</b><span data-k="logoutSub">Toka kwenye akaunti</span></div></div>
@@ -219,97 +223,93 @@ input::placeholder{color:rgba(255,255,255,.75)}
 </div></div>
 <div id="statusView" onclick="this.style.display='none'">
 <b id="statusWho"></b><br><img id="statusImg"><div id="statusText"></div><button data-k="close">Funga</button></div>
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,addDoc,query,onSnapshot,serverTimestamp,where,doc,setDoc,updateDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
-let me=null,chatType="",chatId="",unsub=null,myStream=null;
-let pc=null,callRef=null,callUnsubs=[],handledCalls={};
-let myGroups=[],myUsers=[],filter="all",facing="user",speaker=true,profiles={};
-let audioCtx=null,ringTimer=null,ringOsc=null;
-const $=id=>document.getElementById(id);
-const nm=e=>profiles[e]?.name||e.split("@")[0];
-const GRADS=["linear-gradient(135deg,#f107a3,#ff8a00)","linear-gradient(135deg,#00d9ff,#7b2ff7)","linear-gradient(135deg,#00e676,#00b0ff)","linear-gradient(135deg,#ffea00,#ff6d00)","linear-gradient(135deg,#d500f9,#651fff)","linear-gradient(135deg,#ff1744,#f107a3)","linear-gradient(135deg,#00e5ff,#00e676)","linear-gradient(135deg,#ff9100,#ff1744)"];
-const grad=s=>{let h=0;for(let c of s)h+=c.charCodeAt(0);return GRADS[h%GRADS.length]};
-const avHtml=e=>profiles[e]?.photo?"<div class='av'><img src='"+profiles[e].photo+"'></div>":"<div class='av' style='background:"+grad(e)+"'>"+nm(e)[0].toUpperCase()+"</div>";
-const LANG={
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"});
+var auth=firebase.auth(),db=firebase.firestore();
+var TS=function(){return firebase.firestore.FieldValue.serverTimestamp()};
+var me=null,chatType="",chatId="",unsub=null,myStream=null;
+var pc=null,callRef=null,callUnsubs=[],handledCalls={};
+var myGroups=[],myUsers=[],filter="all",facing="user",speaker=true,profiles={};
+var audioCtx=null,ringTimer=null,ringOsc=null;
+function $(id){return document.getElementById(id)}
+function nm(e){return (profiles[e]&&profiles[e].name)||e.split("@")[0]}
+var GRADS=["linear-gradient(135deg,#f107a3,#ff8a00)","linear-gradient(135deg,#00d9ff,#7b2ff7)","linear-gradient(135deg,#00e676,#00b0ff)","linear-gradient(135deg,#ffea00,#ff6d00)","linear-gradient(135deg,#d500f9,#651fff)","linear-gradient(135deg,#ff1744,#f107a3)","linear-gradient(135deg,#00e5ff,#00e676)","linear-gradient(135deg,#ff9100,#ff1744)"];
+function grad(s){var h=0;for(var i=0;i<s.length;i++)h+=s.charCodeAt(i);return GRADS[h%GRADS.length]}
+function avHtml(e){return profiles[e]&&profiles[e].photo?"<div class='av'><img src='"+profiles[e].photo+"'></div>":"<div class='av' style='background:"+grad(e)+"'>"+nm(e)[0].toUpperCase()+"</div>"}
+var LANG={
 sw:{loginSub:"Ingia au jisajili",login:"INGIA",register:"JISAJILI",search:"Tafuta mtu au group",all:"All",unread:"Unread",fav:"Favourites",groups:"Groups",groupName:"Jina la group",pickPeople:"Chagua watu:",createGroup:"TENGENEZA GROUP",addPhoto:"Weka picha",write:"Andika",myGroups:"GROUP ZANGU 👥",makeCall:"PIGA SIMU 📞",chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",settings:"Settings",yourName:"Jina lako",about:"Kuhusu mimi (about)",saveProfile:"HIFADHI PROFILE",changeNumber:"Badilisha namba ya simu",language:"Lugha",showOnline:"Onyesha niko online",readReceipts:"Alama za kusoma (✓✓)",notifSub:"Sauti za ujumbe na simu",msgSound:"Sauti ya ujumbe",vibrate:"Mtetemo (vibration)",themeSub:"Badilisha rangi ya TalkSaap",storageSub:"Picha na ujumbe",help:"Help",helpSub:"Kuhusu TalkSaap",logout:"Log out",logoutSub:"Toka kwenye akaunti",close:"Funga",typeMsg:"Andika ujumbe...",tapChat:"Bonyeza kuchat...",tapCall:"Bonyeza kupiga video call",people:"watu",mine:"Yangu",saved:"Imehifadhiwa ✅",newNumber:"Andika namba mpya ya simu:",badNumber:"Namba si sahihi, andika kama +2557XXXXXXXX"},
 en:{loginSub:"Log in or register",login:"LOG IN",register:"REGISTER",search:"Search person or group",all:"All",unread:"Unread",fav:"Favourites",groups:"Groups",groupName:"Group name",pickPeople:"Choose people:",createGroup:"CREATE GROUP",addPhoto:"Add photo",write:"Write",myGroups:"MY GROUPS 👥",makeCall:"MAKE A CALL 📞",chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",settings:"Settings",yourName:"Your name",about:"About me",saveProfile:"SAVE PROFILE",changeNumber:"Change phone number",language:"Language",showOnline:"Show I'm online",readReceipts:"Read receipts (✓✓)",notifSub:"Message and call sounds",msgSound:"Message sound",vibrate:"Vibration",themeSub:"Change TalkSaap color",storageSub:"Photos and messages",help:"Help",helpSub:"About TalkSaap",logout:"Log out",logoutSub:"Sign out of account",close:"Close",typeMsg:"Type a message...",tapChat:"Tap to chat...",tapCall:"Tap for video call",people:"people",mine:"Mine",saved:"Saved ✅",newNumber:"Enter new phone number:",badNumber:"Invalid number, use +2557XXXXXXXX"}};
-let L=localStorage.lang||"sw";
-const T=k=>LANG[L][k]||k;
-window.setLang=l=>{L=l;localStorage.lang=l;
-document.querySelectorAll("[data-k]").forEach(el=>el.textContent=T(el.dataset.k));
+var L=localStorage.lang||"sw";
+function T(k){return LANG[L][k]||k}
+window.setLang=function(l){L=l;localStorage.lang=l;
+document.querySelectorAll("[data-k]").forEach(function(el){el.textContent=T(el.dataset.k)});
 $("search").placeholder=T("search");$("gname").placeholder=T("groupName");
 $("nameInput").placeholder=T("yourName");$("aboutInput").placeholder=T("about");
 $("text").placeholder=T("typeMsg");
 $("langSub").textContent=l=="sw"?"Kiswahili":"English";
 $("langSw").classList.toggle("on",l=="sw");$("langEn").classList.toggle("on",l=="en");
 if(window.drawChats)window.drawChats();};
-const THEMES=["linear-gradient(160deg,#12002e,#1b0533 40%,#001a33)","linear-gradient(160deg,#002b1a,#003d2b 40%,#001a12)","linear-gradient(160deg,#001a33,#003366 40%,#000d1a)","linear-gradient(160deg,#330011,#4d0026 40%,#1a000d)","linear-gradient(160deg,#1a1a1a,#2b2b2b 40%,#000)"];
-function applyTheme(i){document.body.style.background=THEMES[i];$("settings").style.background=THEMES[i];localStorage.theme=i;document.querySelectorAll(".theme").forEach((t,j)=>t.classList.toggle("on",j==i));}
-THEMES.forEach((t,i)=>{let d=document.createElement("div");d.className="theme";d.style.background=t;d.onclick=()=>applyTheme(i);$("themes").appendChild(d)});
+var THEMES=["linear-gradient(160deg,#12002e,#1b0533 40%,#001a33)","linear-gradient(160deg,#002b1a,#003d2b 40%,#001a12)","linear-gradient(160deg,#001a33,#003366 40%,#000d1a)","linear-gradient(160deg,#330011,#4d0026 40%,#1a000d)","linear-gradient(160deg,#1a1a1a,#2b2b2b 40%,#000)"];
+function applyTheme(i){document.body.style.background=THEMES[i];$("settings").style.background=THEMES[i];localStorage.theme=i;document.querySelectorAll(".theme").forEach(function(t,j){t.classList.toggle("on",j==i)});}
+THEMES.forEach(function(t,i){var d=document.createElement("div");d.className="theme";d.style.background=t;d.onclick=function(){applyTheme(i)};$("themes").appendChild(d)});
 applyTheme(localStorage.theme||0);
-["online","read","sound","vibrate"].forEach(k=>{let el=$("sw"+k[0].toUpperCase()+k.slice(1));if(el&&localStorage["set_"+k]!="0")el.classList.add("on")});
-window.toggleSet=(k,el)=>{el.classList.toggle("on");localStorage["set_"+k]=el.classList.contains("on")?"1":"0"};
-window.openSettings=()=>{$("settings").style.display="block"};
-window.closeSettings=()=>{$("settings").style.display="none"};
-window.toggleBox=id=>{let b=$(id);b.style.display=b.style.display=="block"?"none":"block"};
+["online","read","sound","vibrate"].forEach(function(k){var el=$("sw"+k[0].toUpperCase()+k.slice(1));if(el&&localStorage["set_"+k]!="0")el.classList.add("on")});
+window.toggleSet=function(k,el){el.classList.toggle("on");localStorage["set_"+k]=el.classList.contains("on")?"1":"0"};
+window.openSettings=function(){$("settings").style.display="block"};
+window.closeSettings=function(){$("settings").style.display="none"};
+window.toggleBox=function(id){var b=$(id);b.style.display=b.style.display=="block"?"none":"block"};
 function cleanPhone(p){return p.replace(/[\s-]/g,"")}
 function validPhone(p){return /^\+?\d{9,15}$/.test(cleanPhone(p))}
-window.saveProfile=async()=>{let phone=cleanPhone($("phoneInput").value.trim());
+window.saveProfile=async function(){var phone=cleanPhone($("phoneInput").value.trim());
 if(phone&&!validPhone(phone))return alert(T("badNumber"));
-await setDoc(doc(db,"users",me.email),{email:me.email,name:$("nameInput").value.trim(),about:$("aboutInput").value.trim(),phone},{merge:true});alert(T("saved"))};
-window.changeNumber=async()=>{let p=prompt(T("newNumber"),profiles[me.email]?.phone||"+255");
+await db.collection("users").doc(me.email).set({email:me.email,name:$("nameInput").value.trim(),about:$("aboutInput").value.trim(),phone:phone},{merge:true});alert(T("saved"))};
+window.changeNumber=async function(){var p=prompt(T("newNumber"),(profiles[me.email]&&profiles[me.email].phone)||"+255");
 if(p===null)return;p=cleanPhone(p.trim());
 if(!validPhone(p))return alert(T("badNumber"));
-await setDoc(doc(db,"users",me.email),{email:me.email,phone:p},{merge:true});alert(T("saved")+" 📱 "+p)};
-window.changePhoto=inp=>{if(inp.files[0])shrink(inp.files[0],async photo=>{await setDoc(doc(db,"users",me.email),{email:me.email,photo},{merge:true});alert(T("saved"))})};
-window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};
-window.register=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);alert(T("saved"))}catch(e){alert(e.message)}};
-window.logout=()=>{if(confirm(T("logout")+"?")){closeSettings();signOut(auth)}};
-window.tab=t=>{["Chats","Updates","Communities","Calls"].forEach(x=>{$("view"+x).classList.toggle("on",x==t);$("nav"+x).classList.toggle("on",x==t)})};
-window.setFilter=f=>{filter=f;$("fAll").classList.toggle("on",f=="all");$("fGroups").classList.toggle("on",f=="groups");drawChats()};
-window.toggleNew=()=>{tab("Chats");$("newGroup").style.display=$("newGroup").style.display=="block"?"none":"block"};
-window.createGroup=async()=>{let name=$("gname").value.trim();if(!name)return alert(T("groupName"));
-let members=[me.email];document.querySelectorAll(".pick input:checked").forEach(c=>members.push(c.value));
-await addDoc(collection(db,"groups"),{name,owner:me.email,members,createdAt:serverTimestamp()});
+await db.collection("users").doc(me.email).set({email:me.email,phone:p},{merge:true});alert(T("saved")+" 📱 "+p)};
+window.changePhoto=function(inp){if(inp.files[0])shrink(inp.files[0],async function(photo){await db.collection("users").doc(me.email).set({email:me.email,photo:photo},{merge:true});alert(T("saved"))})};
+window.login=async function(){try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value)}catch(e){alert(e.message)}};
+window.register=async function(){try{await auth.createUserWithEmailAndPassword($("email").value.trim(),$("pass").value);alert(T("saved"))}catch(e){alert(e.message)}};
+window.logout=function(){if(confirm(T("logout")+"?")){closeSettings();auth.signOut()}};
+window.tab=function(t){["Chats","Updates","Communities","Calls"].forEach(function(x){$("view"+x).classList.toggle("on",x==t);$("nav"+x).classList.toggle("on",x==t)})};
+window.setFilter=function(f){filter=f;$("fAll").classList.toggle("on",f=="all");$("fGroups").classList.toggle("on",f=="groups");drawChats()};
+window.toggleNew=function(){tab("Chats");$("newGroup").style.display=$("newGroup").style.display=="block"?"none":"block"};
+window.createGroup=async function(){var name=$("gname").value.trim();if(!name)return alert(T("groupName"));
+var members=[me.email];document.querySelectorAll(".pick input:checked").forEach(function(c){members.push(c.value)});
+await db.collection("groups").add({name:name,owner:me.email,members:members,createdAt:TS()});
 $("gname").value="";$("newGroup").style.display="none";alert(T("saved"))};
-function shrink(f,cb){let img=new Image();img.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,700/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.6))};img.src=URL.createObjectURL(f)}
-window.addStatusPhoto=inp=>{if(inp.files[0])shrink(inp.files[0],async image=>{await addDoc(collection(db,"statuses"),{email:me.email,image,text:"",createdAt:serverTimestamp()});alert(T("saved"))})};
-window.addStatusText=async()=>{let t=prompt("Status:");if(t)await addDoc(collection(db,"statuses"),{email:me.email,image:"",text:t,createdAt:serverTimestamp()})};
-window.viewStatus=s=>{$("statusWho").textContent=nm(s.email);$("statusImg").src=s.image||"";$("statusImg").style.display=s.image?"block":"none";$("statusText").textContent=s.text||"";$("statusView").style.display="flex"};
-async function save(data){data.email=me.email;data.createdAt=serverTimestamp();
-if(chatType=="group"){data.groupId=chatId;await addDoc(collection(db,"groupMessages"),data)}
-else{data.chatId=[me.email,chatId].sort().join("_");await addDoc(collection(db,"privateMessages"),data)}}
-window.sendMsg=async()=>{let t=$("text").value.trim();if(!t)return;$("text").value="";await save({text:t})};
-window.sendPhoto=inp=>{if(inp.files[0])shrink(inp.files[0],image=>save({text:"",image}))};
+function shrink(f,cb){var img=new Image();img.onload=function(){var c=document.createElement("canvas");var s=Math.min(1,700/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.6))};img.src=URL.createObjectURL(f)}
+window.addStatusPhoto=function(inp){if(inp.files[0])shrink(inp.files[0],async function(image){await db.collection("statuses").add({email:me.email,image:image,text:"",createdAt:TS()});alert(T("saved"))})};
+window.addStatusText=async function(){var t=prompt("Status:");if(t)await db.collection("statuses").add({email:me.email,image:"",text:t,createdAt:TS()})};
+window.viewStatus=function(s){$("statusWho").textContent=nm(s.email);$("statusImg").src=s.image||"";$("statusImg").style.display=s.image?"block":"none";$("statusText").textContent=s.text||"";$("statusView").style.display="flex"};
+async function save(data){data.email=me.email;data.createdAt=TS();
+if(chatType=="group"){data.groupId=chatId;await db.collection("groupMessages").add(data)}
+else{data.chatId=[me.email,chatId].sort().join("_");await db.collection("privateMessages").add(data)}}
+window.sendMsg=async function(){var t=$("text").value.trim();if(!t)return;$("text").value="";await save({text:t})};
+window.sendPhoto=function(inp){if(inp.files[0])shrink(inp.files[0],function(image){save({text:"",image:image})})};
 function render(a){$("msgs").innerHTML="";
-a.forEach(m=>{let d=document.createElement("div");d.className="msg "+(m.email==me.email?"me":"other");
-let tm=m.createdAt?new Date(m.createdAt.seconds*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+a.forEach(function(m){var d=document.createElement("div");d.className="msg "+(m.email==me.email?"me":"other");
+var tm=m.createdAt?new Date(m.createdAt.seconds*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
 d.innerHTML="<div class='name'>"+nm(m.email)+"</div>"+(m.image?"<img src='"+m.image+"'>":"")+(m.text||"")+"<div class='time'>"+tm+"</div>";
 $("msgs").appendChild(d)});$("msgs").scrollTop=$("msgs").scrollHeight}
 function listen(){if(unsub)unsub();
-let q=chatType=="group"?query(collection(db,"groupMessages"),where("groupId","==",chatId)):query(collection(db,"privateMessages"),where("chatId","==",[me.email,chatId].sort().join("_")));
-unsub=onSnapshot(q,s=>{let a=[];s.forEach(d=>a.push(d.data()));a.sort((x,y)=>(x.createdAt?.seconds||0)-(y.createdAt?.seconds||0));render(a)})}
+var q=chatType=="group"?db.collection("groupMessages").where("groupId","==",chatId):db.collection("privateMessages").where("chatId","==",[me.email,chatId].sort().join("_"));
+unsub=q.onSnapshot(function(s){var a=[];s.forEach(function(d){a.push(d.data())});a.sort(function(x,y){return ((x.createdAt&&x.createdAt.seconds)||0)-((y.createdAt&&y.createdAt.seconds)||0)});render(a)})}
 function show(){$("main").style.display="none";$("win").style.display="flex";listen()}
-window.openGroup=g=>{chatType="group";chatId=g.id;$("ctitle").textContent=g.name;$("cav").innerHTML="👥";$("cav").style.background=grad(g.name);$("csub").textContent=g.members.map(nm).join(", ");$("voiceBtn").style.display="none";$("videoBtn").style.display="none";show()};
-window.openPrivate=e=>{chatType="private";chatId=e;$("ctitle").textContent=nm(e);$("cav").innerHTML=profiles[e]?.photo?"<img src='"+profiles[e].photo+"'>":nm(e)[0].toUpperCase();$("cav").style.background=grad(e);$("csub").textContent=profiles[e]?.phone||profiles[e]?.about||"online";$("voiceBtn").style.display="block";$("videoBtn").style.display="block";show()};
-window.closeChat=()=>{$("win").style.display="none";$("main").style.display="flex"};
-window.drawChats=()=>{if(!$("chatList"))return;let q=($("search").value||"").toLowerCase();$("chatList").innerHTML="";
-myGroups.filter(g=>g.name.toLowerCase().includes(q)).forEach(g=>{let d=document.createElement("div");d.className="chat";d.onclick=()=>openGroup(g);
+window.openGroup=function(g){chatType="group";chatId=g.id;$("ctitle").textContent=g.name;$("cav").innerHTML="👥";$("cav").style.background=grad(g.name);$("csub").textContent=g.members.map(nm).join(", ");$("voiceBtn").style.display="none";$("videoBtn").style.display="none";show()};
+window.openPrivate=function(e){chatType="private";chatId=e;$("ctitle").textContent=nm(e);$("cav").innerHTML=profiles[e]&&profiles[e].photo?"<img src='"+profiles[e].photo+"'>":nm(e)[0].toUpperCase();$("cav").style.background=grad(e);$("csub").textContent=(profiles[e]&&(profiles[e].phone||profiles[e].about))||"online";$("voiceBtn").style.display="block";$("videoBtn").style.display="block";show()};
+window.closeChat=function(){$("win").style.display="none";$("main").style.display="flex"};
+window.drawChats=function(){if(!$("chatList"))return;var q=($("search").value||"").toLowerCase();$("chatList").innerHTML="";
+myGroups.filter(function(g){return g.name.toLowerCase().includes(q)}).forEach(function(g){var d=document.createElement("div");d.className="chat";d.onclick=function(){openGroup(g)};
 d.innerHTML="<div class='av' style='background:"+grad(g.name)+"'>👥</div><div class='info'><b>"+g.name+"</b><span>"+g.members.length+" "+T("people")+"</span></div>";$("chatList").appendChild(d)});
-if(filter!="groups")myUsers.filter(e=>nm(e).toLowerCase().includes(q)).forEach(e=>{let d=document.createElement("div");d.className="chat";d.onclick=()=>openPrivate(e);
-d.innerHTML=avHtml(e)+"<div class='info'><b>"+nm(e)+"</b><span>"+(profiles[e]?.about||profiles[e]?.phone||T("tapChat"))+"</span></div>";$("chatList").appendChild(d)})};
+if(filter!="groups")myUsers.filter(function(e){return nm(e).toLowerCase().includes(q)}).forEach(function(e){var d=document.createElement("div");d.className="chat";d.onclick=function(){openPrivate(e)};
+d.innerHTML=avHtml(e)+"<div class='info'><b>"+nm(e)+"</b><span>"+((profiles[e]&&(profiles[e].about||profiles[e].phone))||T("tapChat"))+"</span></div>";$("chatList").appendChild(d)})};
 function beep(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();
-let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=440;g.gain.value=0.15;
-o.connect(g);g.connect(audioCtx.destination);o.start();ringOsc=o;setTimeout(()=>{try{o.stop()}catch(e){}},1200);}
+var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=440;g.gain.value=0.15;
+o.connect(g);g.connect(audioCtx.destination);o.start();ringOsc=o;setTimeout(function(){try{o.stop()}catch(e){}},1200);}
 function startRing(){stopRing();beep();ringTimer=setInterval(beep,3000)}
 function stopRing(){if(ringTimer)clearInterval(ringTimer);ringTimer=null;if(ringOsc){try{ringOsc.stop()}catch(e){}ringOsc=null}}
-
-/* SIMU KWA FIREBASE + WebRTC */
-const ICE={iceServers:[
+var ICE={iceServers:[
 {urls:"stun:stun.l.google.com:19302"},
 {urls:"stun:stun1.l.google.com:19302"},
 {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
@@ -318,8 +318,119 @@ const ICE={iceServers:[
 async function getMedia(){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{facingMode:facing,width:{ideal:640},height:{ideal:854}}});}
 function makePC(ref,myRole,otherRole){
 pc=new RTCPeerConnection(ICE);
-myStream.getTracks().forEach(t=>pc.addTrack(t,myStream));
-pc.ontrack=e=>{stopRing();$("remote").srcObject=e.streams[0];
+myStream.getTracks().forEach(function(t){pc.addTrack(t,myStream)});
+pc.ontrack=function(e){stopRing();$("remote").srcObject=e.streams[0];
 $("remote").style.display="block";$("remote").muted=false;$("remote").volume=1;
-$("remote").play().catch(()=>{});$("local").classList.add("pip");
-$("callState").textContent="✅ M
+$("remote").play().catch(function(){});$("local").classList.add("pip");
+$("callState").textContent="✅ Mnaongea sasa";};
+pc.onicecandidate=function(e){if(e.candidate)
+db.collection("calls").doc(ref.id).collection(myRole).add(e.candidate.toJSON())};
+pc.oniceconnectionstatechange=function(){
+var s=pc.iceConnectionState;
+if(s=="connected"||s=="completed"){stopRing();$("callState").textContent="✅ Mnaongea sasa"}
+if(s=="failed")$("callState").textContent="❌ Mtandao umekataa, jaribu tena"};
+callUnsubs.push(db.collection("calls").doc(ref.id).collection(otherRole).onSnapshot(function(s){
+s.docChanges().forEach(function(ch){if(ch.type=="added")
+pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())).catch(function(){})})}));
+}
+function showCallWin(name,state){
+$("callWin").style.display="block";$("callName").textContent=name;
+$("callState").textContent=state;$("remote").style.display="none";
+$("local").classList.remove("pip");
+$("local").srcObject=myStream;$("local").play().catch(function(){});}
+window.startCall=async function(video){
+try{
+myStream=await getMedia();
+if(!video)myStream.getVideoTracks().forEach(function(t){t.enabled=false});
+showCallWin(nm(chatId),"Calling... 📞");startRing();
+callRef=await db.collection("calls").add({
+from:me.email,fromName:nm(me.email),to:chatId,
+status:"ringing",createdAt:TS()});
+makePC(callRef,"callerCandidates","calleeCandidates");
+var offer=await pc.createOffer();
+await pc.setLocalDescription(offer);
+await callRef.update({offer:{type:offer.type,sdp:offer.sdp}});
+callUnsubs.push(callRef.onSnapshot(async function(s){
+var d=s.data();if(!d)return;
+if(d.answer&&!pc.currentRemoteDescription)
+await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+if(d.status=="rejected"){stopRing();alert("Simu imekataliwa ❌");endCall()}
+if(d.status=="ended"&&$("callWin").style.display=="block")endCall();
+}));
+}catch(e){alert(e.message);endCall()}};
+async function answerCall(ref,d){
+try{
+myStream=await getMedia();
+callRef=ref;showCallWin(d.fromName||nm(d.from),"Inaunganisha...");
+makePC(ref,"calleeCandidates","callerCandidates");
+await pc.setRemoteDescription(new RTCSessionDescription(d.offer));
+var answer=await pc.createAnswer();
+await pc.setLocalDescription(answer);
+await ref.update({answer:{type:answer.type,sdp:answer.sdp},status:"answered"});
+callUnsubs.push(ref.onSnapshot(function(s){
+if(s.data()&&s.data().status=="ended")endCall()}));
+}catch(e){alert(e.message);endCall()}}
+function listenCalls(){
+db.collection("calls").where("to","==",me.email).where("status","==","ringing").onSnapshot(function(s){
+s.forEach(function(d){
+if(handledCalls[d.id])return;
+var data=d.data();
+if(!data.offer)return;
+var age=data.createdAt?Date.now()/1000-data.createdAt.seconds:0;
+if(age>60)return;
+handledCalls[d.id]=true;
+startRing();
+var ok=confirm("📞 "+(data.fromName||nm(data.from))+" anakupigia video call. Upokee?");
+stopRing();
+if(ok)answerCall(d.ref,data);
+else d.ref.update({status:"rejected"});
+})},function(e){alert("Calls: "+e.message)});}
+window.callUser=function(e){chatId=e;startCall(true)};
+window.toggleMic=function(){var t=myStream&&myStream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$("micBtn").textContent=t.enabled?"🎤":"🔇";$("micBtn").classList.toggle("off",!t.enabled)};
+window.toggleCam=function(){var t=myStream&&myStream.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$("camBtn").textContent=t.enabled?"🎥":"🚫";$("camBtn").classList.toggle("off",!t.enabled)};
+window.toggleSpeaker=function(){speaker=!speaker;$("remote").muted=!speaker;$("remote").volume=speaker?1:0.2;$("speakerBtn").textContent=speaker?"🔊":"🔈"};
+window.flipCamera=async function(){facing=facing=="user"?"environment":"user";
+try{var s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});
+var track=s.getVideoTracks()[0],old=myStream.getVideoTracks()[0];
+myStream.removeTrack(old);old.stop();myStream.addTrack(track);$("local").srcObject=myStream;
+$("local").style.transform=facing=="user"?"scaleX(-1)":"none";
+var sender=pc&&pc.getSenders().find(function(x){return x.track&&x.track.kind=="video"});
+if(sender)sender.replaceTrack(track);}catch(e){alert(e.message)}};
+window.endCall=function(){
+stopRing();
+callUnsubs.forEach(function(u){u()});callUnsubs=[];
+if(callRef)callRef.update({status:"ended"}).catch(function(){});
+callRef=null;
+if(pc)pc.close();pc=null;
+if(myStream)myStream.getTracks().forEach(function(t){t.stop()});myStream=null;
+$("remote").srcObject=null;$("local").srcObject=null;
+$("callWin").style.display="none";};
+setLang(L);
+auth.onAuthStateChanged(async function(u){me=u;
+if(u){$("login").style.display="none";$("main").style.display="flex";
+$("myEmail").textContent=u.email;listenCalls();
+try{await db.collection("users").doc(u.email).set({email:u.email},{merge:true})}catch(e){}
+db.collection("statuses").onSnapshot(function(s){var a=[],limit=Date.now()/1000-86400;
+s.forEach(function(d){var x=d.data();if(x.createdAt&&x.createdAt.seconds>limit)a.push(x)});
+a.sort(function(x,y){return y.createdAt.seconds-x.createdAt.seconds});$("statuses").innerHTML="";
+a.forEach(function(x){var d=document.createElement("div");d.className="st";d.onclick=function(){viewStatus(x)};
+d.innerHTML="<div class='ring'><div>"+(x.image?"<img src='"+x.image+"'>":"💬")+"</div></div><small>"+(x.email==u.email?T("mine"):nm(x.email))+"</small>";$("statuses").appendChild(d)})});
+db.collection("users").onSnapshot(function(s){myUsers=[];profiles={};$("pickUsers").innerHTML="";$("callList").innerHTML="";
+s.forEach(function(d){var x=d.data();profiles[x.email]=x});
+var mine=profiles[u.email]||{};
+$("myName").textContent=mine.name||nm(u.email);$("myAbout").textContent=mine.about||"";
+$("myPhone").textContent=mine.phone?"📱 "+mine.phone:"";$("phoneSub").textContent=mine.phone||"+255...";
+$("nameInput").value=mine.name||"";$("aboutInput").value=mine.about||"";$("phoneInput").value=mine.phone||"";
+$("myAv").innerHTML=mine.photo?"<img src='"+mine.photo+"'>":nm(u.email)[0].toUpperCase();$("myAv").style.background=grad(u.email);
+Object.keys(profiles).forEach(function(email){if(email==u.email)return;myUsers.push(email);
+var p=document.createElement("label");p.className="pick";
+p.innerHTML="<input type='checkbox' value='"+email+"'> "+nm(email);$("pickUsers").appendChild(p);
+var c=document.createElement("div");c.className="chat";c.onclick=function(){callUser(email)};
+c.innerHTML=avHtml(email)+"<div class='info'><b>"+nm(email)+"</b><span>"+((profiles[email]&&profiles[email].phone)||T("tapCall"))+"</span></div><div>🎥</div>";$("callList").appendChild(c)});drawChats()});
+db.collection("groups").where("members","array-contains",u.email).onSnapshot(function(s){myGroups=[];$("groups").innerHTML="";
+s.forEach(function(d){var g=d.data();g.id=d.id;myGroups.push(g);
+var div=document.createElement("div");div.className="chat";div.onclick=function(){openGroup(g)};
+div.innerHTML="<div class='av' style='background:"+grad(g.name)+"'>👥</div><div class='info'><b>"+g.name+"</b><span>"+g.members.map(nm).join(", ")+"</span></div>";$("groups").appendChild(div)});drawChats()});
+}else{$("login").style.display="block";$("main").style.display="none"}});
+</script>
+</body></html>
