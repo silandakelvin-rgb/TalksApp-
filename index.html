@@ -3,6 +3,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TalkSaap</title>
+<script>
+window.onerror=function(m){alert("KOSA: "+m)};
+window.addEventListener("unhandledrejection",function(e){alert("KOSA: "+e.reason)});
+window.login=function(){alert("App bado inapakia, subiri sekunde 10 kisha jaribu tena")};
+window.register=window.login;
+</script>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial}
@@ -196,4 +202,161 @@ function render(a){$("msgs").innerHTML="";
 a.forEach(m=>{let d=document.createElement("div");
 d.className="msg "+(m.email==me.email?"me":"other");
 let tm=m.createdAt?new Date(m.createdAt.seconds*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
-d.innerHTML="<div class='
+d.innerHTML="<div class='name'>"+nm(m.email)+"</div>"+(m.image?"<img src='"+m.image+"'>":"")+(m.text||"")+"<div class='time'>"+tm+"</div>";
+$("msgs").appendChild(d)});$("msgs").scrollTop=$("msgs").scrollHeight}
+function listen(){if(unsub)unsub();
+let q=chatType=="group"?query(collection(db,"groupMessages"),where("groupId","==",chatId))
+:query(collection(db,"privateMessages"),where("chatId","==",[me.email,chatId].sort().join("_")));
+unsub=onSnapshot(q,s=>{let a=[];s.forEach(d=>a.push(d.data()));
+a.sort((x,y)=>(x.createdAt?.seconds||0)-(y.createdAt?.seconds||0));render(a)})}
+function show(){$("main").style.display="none";$("win").style.display="flex";listen()}
+window.openGroup=g=>{chatType="group";chatId=g.id;$("ctitle").textContent=g.name;
+$("cav").textContent="👥";$("cav").style.background=grad(g.name);
+$("csub").textContent=g.members.map(nm).join(", ");
+$("voiceBtn").style.display="none";$("videoBtn").style.display="none";show()};
+window.openPrivate=e=>{chatType="private";chatId=e;$("ctitle").textContent=nm(e);
+$("cav").textContent=nm(e)[0].toUpperCase();$("cav").style.background=grad(e);
+$("csub").textContent="online";
+$("voiceBtn").style.display="block";$("videoBtn").style.display="block";show()};
+window.closeChat=()=>{$("win").style.display="none";$("main").style.display="flex"};
+window.drawChats=()=>{let q=($("search").value||"").toLowerCase();$("chatList").innerHTML="";
+myGroups.filter(g=>g.name.toLowerCase().includes(q)).forEach(g=>{
+let d=document.createElement("div");d.className="chat";d.onclick=()=>openGroup(g);
+d.innerHTML="<div class='av' style='background:"+grad(g.name)+"'>👥</div><div class='info'><b>"+g.name+"</b><span>"+g.members.length+" watu</span></div>";
+$("chatList").appendChild(d)});
+if(filter!="groups")myUsers.filter(e=>nm(e).toLowerCase().includes(q)).forEach(e=>{
+let d=document.createElement("div");d.className="chat";d.onclick=()=>openPrivate(e);
+d.innerHTML="<div class='av' style='background:"+grad(e)+"'>"+nm(e)[0].toUpperCase()+"</div><div class='info'><b>"+nm(e)+"</b><span>Bonyeza kuchat...</span></div>";
+$("chatList").appendChild(d)})};
+function beep(){
+if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+audioCtx.resume();
+let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.frequency.value=440;g.gain.value=0.15;
+o.connect(g);g.connect(audioCtx.destination);
+o.start();ringOsc=o;
+setTimeout(()=>{try{o.stop()}catch(e){}},1200);
+}
+function startRing(){stopRing();beep();ringTimer=setInterval(beep,3000)}
+function stopRing(){
+if(ringTimer)clearInterval(ringTimer);ringTimer=null;
+if(ringOsc){try{ringOsc.stop()}catch(e){}ringOsc=null}
+}
+function showRemote(stream){
+stopRing();
+$("remote").srcObject=stream;$("remote").style.display="block";
+$("remote").muted=false;$("remote").volume=1;
+$("remote").play().catch(()=>{});
+$("local").classList.add("pip");
+$("callState").textContent="Mnaongea sasa ✅";
+}
+function setupCall(call,name,ring){
+currentCall=call;$("callWin").style.display="block";
+$("callName").textContent=name;$("callState").textContent="Calling...";
+$("remote").style.display="none";$("local").classList.remove("pip");
+if(ring)startRing();
+call.on("stream",showRemote);
+if(call.peerConnection){
+call.peerConnection.ontrack=e=>{if(e.streams[0])showRemote(e.streams[0])};
+call.peerConnection.oniceconnectionstatechange=()=>{
+let s=call.peerConnection.iceConnectionState;
+if(s=="connected"||s=="completed"){stopRing();$("callState").textContent="Mnaongea sasa ✅"}
+if(s=="failed"){stopRing();$("callState").textContent="Mtandao umekataa ❌"}
+};
+}
+call.on("close",()=>endCall());
+}
+async function getMedia(video){
+return navigator.mediaDevices.getUserMedia({
+audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+video:video?{facingMode:facing,width:{ideal:640},height:{ideal:854}}:false});
+}
+window.startCall=async(video)=>{
+try{
+myStream=await getMedia(true);
+if(!video)myStream.getVideoTracks().forEach(t=>t.enabled=false);
+$("local").srcObject=myStream;$("local").play().catch(()=>{});
+setupCall(peer.call(pid(chatId),myStream),nm(chatId),true);
+}catch(e){alert("Ruhusu camera na microphone: "+e.message)}
+};
+window.callUser=e=>{chatId=e;startCall(true)};
+window.toggleMic=()=>{let t=myStream?.getAudioTracks()[0];if(!t)return;
+t.enabled=!t.enabled;$("micBtn").textContent=t.enabled?"🎤":"🔇";
+$("micBtn").classList.toggle("off",!t.enabled)};
+window.toggleCam=()=>{let t=myStream?.getVideoTracks()[0];if(!t)return;
+t.enabled=!t.enabled;$("camBtn").textContent=t.enabled?"🎥":"🚫";
+$("camBtn").classList.toggle("off",!t.enabled)};
+window.toggleSpeaker=()=>{speaker=!speaker;
+$("remote").muted=!speaker;$("remote").volume=speaker?1:0.2;
+$("speakerBtn").textContent=speaker?"🔊":"🔈"};
+window.flipCamera=async()=>{
+facing=facing=="user"?"environment":"user";
+try{
+let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});
+let track=s.getVideoTracks()[0],old=myStream.getVideoTracks()[0];
+myStream.removeTrack(old);old.stop();myStream.addTrack(track);
+$("local").srcObject=myStream;
+$("local").style.transform=facing=="user"?"scaleX(-1)":"none";
+let sender=currentCall?.peerConnection?.getSenders().find(x=>x.track?.kind=="video");
+if(sender)sender.replaceTrack(track);
+}catch(e){alert("Camera ya nyuma haikupatikana")}};
+window.endCall=()=>{
+stopRing();
+if(currentCall)currentCall.close();
+if(myStream)myStream.getTracks().forEach(t=>t.stop());
+currentCall=null;myStream=null;
+$("remote").srcObject=null;$("local").srcObject=null;
+$("callWin").style.display="none";
+};
+function initPeer(){
+if(peer)peer.destroy();
+peer=new Peer(pid(me.email),{config:{iceServers:[
+{urls:"stun:stun.l.google.com:19302"},
+{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
+{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
+{urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}
+]}});
+peer.on("call",async call=>{
+startRing();
+let ok=confirm("📞 Video call inakuja, upokee?");
+stopRing();if(!ok)return;
+try{
+myStream=await getMedia(true);
+$("local").srcObject=myStream;$("local").play().catch(()=>{});
+call.answer(myStream);setupCall(call,"Inakuja...",false);
+$("callState").textContent="Inaunganisha...";
+}catch(e){alert("Ruhusu camera na microphone: "+e.message)}
+});
+}
+onAuthStateChanged(auth,async u=>{
+me=u;
+if(u){
+$("login").style.display="none";$("main").style.display="flex";initPeer();
+try{await setDoc(doc(db,"users",u.email),{email:u.email})}catch(e){}
+onSnapshot(collection(db,"statuses"),s=>{
+let a=[],limit=Date.now()/1000-86400;
+s.forEach(d=>{let x=d.data();if(x.createdAt?.seconds>limit)a.push(x)});
+a.sort((x,y)=>y.createdAt.seconds-x.createdAt.seconds);
+$("statuses").innerHTML="";
+a.forEach(x=>{let d=document.createElement("div");d.className="st";d.onclick=()=>viewStatus(x);
+d.innerHTML="<div class='ring'><div>"+(x.image?"<img src='"+x.image+"'>":"💬")+"</div></div><small>"+(x.email==u.email?"Yangu":nm(x.email))+"</small>";
+$("statuses").appendChild(d)})});
+onSnapshot(collection(db,"users"),s=>{
+myUsers=[];$("pickUsers").innerHTML="";$("callList").innerHTML="";
+s.forEach(d=>{let x=d.data();if(x.email==u.email)return;myUsers.push(x.email);
+let p=document.createElement("label");p.className="pick";
+p.innerHTML="<input type='checkbox' value='"+x.email+"'> "+nm(x.email);
+$("pickUsers").appendChild(p);
+let c=document.createElement("div");c.className="chat";c.onclick=()=>callUser(x.email);
+c.innerHTML="<div class='av' style='background:"+grad(x.email)+"'>"+nm(x.email)[0].toUpperCase()+"</div><div class='info'><b>"+nm(x.email)+"</b><span>Bonyeza kupiga video call</span></div><div>🎥</div>";
+$("callList").appendChild(c)});drawChats()});
+onSnapshot(query(collection(db,"groups"),where("members","array-contains",u.email)),s=>{
+myGroups=[];$("groups").innerHTML="";
+s.forEach(d=>{let g={id:d.id,...d.data()};myGroups.push(g);
+let div=document.createElement("div");div.className="chat";div.onclick=()=>openGroup(g);
+div.innerHTML="<div class='av' style='background:"+grad(g.name)+"'>👥</div><div class='info'><b>"+g.name+"</b><span>"+g.members.map(nm).join(", ")+"</span></div>";
+$("groups").appendChild(div)});drawChats()});
+}else{$("login").style.display="block";$("main").style.display="none"}
+});
+</script>
+</body></html>
