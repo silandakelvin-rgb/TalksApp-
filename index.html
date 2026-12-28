@@ -8,12 +8,11 @@ window.onerror=function(m){alert("KOSA: "+m)};
 window.login=function(){alert("App bado inapakia, subiri sekunde 10")};
 window.register=window.login;
 </script>
-<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial}
 body{margin:0;color:#fff;background:linear-gradient(160deg,#12002e,#1b0533 40%,#001a33)}
 #login{padding:50px 20px;text-align:center;min-height:100dvh;background:linear-gradient(160deg,#7b2ff7,#f107a3 55%,#ff8a00)}
-#login h1{font-size:44px;text-shadow:0 3px 12px rgba(0,0,0,.4)}
+#login h1{font-size:44px}
 input{width:100%;padding:14px;margin:8px 0;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.14);color:#fff;font-size:16px}
 input::placeholder{color:rgba(255,255,255,.75)}
 .btn{width:100%;padding:15px;margin:8px 0;border:0;border-radius:28px;background:linear-gradient(90deg,#00d9ff,#7b2ff7);color:#fff;font-size:16px;font-weight:bold}
@@ -116,7 +115,7 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <button class="btn" onclick="login()" data-k="login">INGIA</button>
 <button class="btn btn2" onclick="register()" data-k="register">JISAJILI</button></div>
 <div id="main">
-<div class="top"><h1>TalkSaap <span id="peerDot">🔴</span></h1>
+<div class="top"><h1>TalkSaap <span id="peerDot">🟢</span></h1>
 <div>📷 <button onclick="openSettings()">⚙️</button></div></div>
 <div class="search">🔍<input id="search" oninput="drawChats()"></div>
 <div class="filters">
@@ -187,7 +186,7 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <div class="themes" id="themes"></div>
 <div class="sitem" onclick="alert('TalkSaap ☁️ Firebase')">
 <div class="ic">💾</div><div><b>Storage</b><span data-k="storageSub">Picha na ujumbe</span></div></div>
-<div class="sitem" onclick="alert('TalkSaap v1.3\\nKelvin 🇹🇿')">
+<div class="sitem" onclick="alert('TalkSaap v1.4\\nKelvin 🇹🇿')">
 <div class="ic">❓</div><div><b data-k="help">Help</b><span data-k="helpSub">Kuhusu TalkSaap</span></div></div>
 <div class="sitem" onclick="logout()"><div class="ic">🚪</div>
 <div><b class="logout" data-k="logout">Log out</b><span data-k="logoutSub">Toka kwenye akaunti</span></div></div>
@@ -223,21 +222,21 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,addDoc,query,onSnapshot,serverTimestamp,where,doc,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,addDoc,query,onSnapshot,serverTimestamp,where,doc,setDoc,updateDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyDLnD4O_bjulRCIEctlS7FFchxwfsjnKks",authDomain:"talksapp-de102.firebaseapp.com",projectId:"talksapp-de102",storageBucket:"talksapp-de102.firebasestorage.app",messagingSenderId:"177186542997",appId:"1:177186542997:web:223b90aec7b2d7de11d29c"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
-let me=null,chatType="",chatId="",unsub=null,peer=null,peerReady=false,myStream=null,currentCall=null;
+let me=null,chatType="",chatId="",unsub=null,myStream=null;
+let pc=null,callRef=null,callUnsubs=[],handledCalls={};
 let myGroups=[],myUsers=[],filter="all",facing="user",speaker=true,profiles={};
 let audioCtx=null,ringTimer=null,ringOsc=null;
 const $=id=>document.getElementById(id);
 const nm=e=>profiles[e]?.name||e.split("@")[0];
-const pid=e=>"talksaap4-"+e.toLowerCase().replace(/[^a-z0-9]/g,"-");
 const GRADS=["linear-gradient(135deg,#f107a3,#ff8a00)","linear-gradient(135deg,#00d9ff,#7b2ff7)","linear-gradient(135deg,#00e676,#00b0ff)","linear-gradient(135deg,#ffea00,#ff6d00)","linear-gradient(135deg,#d500f9,#651fff)","linear-gradient(135deg,#ff1744,#f107a3)","linear-gradient(135deg,#00e5ff,#00e676)","linear-gradient(135deg,#ff9100,#ff1744)"];
 const grad=s=>{let h=0;for(let c of s)h+=c.charCodeAt(0);return GRADS[h%GRADS.length]};
 const avHtml=e=>profiles[e]?.photo?"<div class='av'><img src='"+profiles[e].photo+"'></div>":"<div class='av' style='background:"+grad(e)+"'>"+nm(e)[0].toUpperCase()+"</div>";
 const LANG={
-sw:{loginSub:"Ingia au jisajili",login:"INGIA",register:"JISAJILI",search:"Tafuta mtu au group",all:"All",unread:"Unread",fav:"Favourites",groups:"Groups",groupName:"Jina la group",pickPeople:"Chagua watu:",createGroup:"TENGENEZA GROUP",addPhoto:"Weka picha",write:"Andika",myGroups:"GROUP ZANGU 👥",makeCall:"PIGA SIMU 📞",chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",settings:"Settings",yourName:"Jina lako",about:"Kuhusu mimi (about)",saveProfile:"HIFADHI PROFILE",changeNumber:"Badilisha namba ya simu",language:"Lugha",showOnline:"Onyesha niko online",readReceipts:"Alama za kusoma (✓✓)",notifSub:"Sauti za ujumbe na simu",msgSound:"Sauti ya ujumbe",vibrate:"Mtetemo (vibration)",themeSub:"Badilisha rangi ya TalkSaap",storageSub:"Picha na ujumbe",help:"Help",helpSub:"Kuhusu TalkSaap",logout:"Log out",logoutSub:"Toka kwenye akaunti",close:"Funga",typeMsg:"Andika ujumbe...",tapChat:"Bonyeza kuchat...",tapCall:"Bonyeza kupiga video call",people:"watu",mine:"Yangu",saved:"Imehifadhiwa ✅",newNumber:"Andika namba mpya ya simu:",badNumber:"Namba si sahihi, andika kama +2557XXXXXXXX",notReady:"Subiri nukta iwe 🟢 kwanza, kisha piga tena",peerOff:"Yeye hayupo online au hajafungua link mpya 🔴"},
-en:{loginSub:"Log in or register",login:"LOG IN",register:"REGISTER",search:"Search person or group",all:"All",unread:"Unread",fav:"Favourites",groups:"Groups",groupName:"Group name",pickPeople:"Choose people:",createGroup:"CREATE GROUP",addPhoto:"Add photo",write:"Write",myGroups:"MY GROUPS 👥",makeCall:"MAKE A CALL 📞",chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",settings:"Settings",yourName:"Your name",about:"About me",saveProfile:"SAVE PROFILE",changeNumber:"Change phone number",language:"Language",showOnline:"Show I'm online",readReceipts:"Read receipts (✓✓)",notifSub:"Message and call sounds",msgSound:"Message sound",vibrate:"Vibration",themeSub:"Change TalkSaap color",storageSub:"Photos and messages",help:"Help",helpSub:"About TalkSaap",logout:"Log out",logoutSub:"Sign out of account",close:"Close",typeMsg:"Type a message...",tapChat:"Tap to chat...",tapCall:"Tap for video call",people:"people",mine:"Mine",saved:"Saved ✅",newNumber:"Enter new phone number:",badNumber:"Invalid number, use +2557XXXXXXXX",notReady:"Wait for 🟢 first, then call again",peerOff:"They are offline or not on the new link 🔴"}};
+sw:{loginSub:"Ingia au jisajili",login:"INGIA",register:"JISAJILI",search:"Tafuta mtu au group",all:"All",unread:"Unread",fav:"Favourites",groups:"Groups",groupName:"Jina la group",pickPeople:"Chagua watu:",createGroup:"TENGENEZA GROUP",addPhoto:"Weka picha",write:"Andika",myGroups:"GROUP ZANGU 👥",makeCall:"PIGA SIMU 📞",chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",settings:"Settings",yourName:"Jina lako",about:"Kuhusu mimi (about)",saveProfile:"HIFADHI PROFILE",changeNumber:"Badilisha namba ya simu",language:"Lugha",showOnline:"Onyesha niko online",readReceipts:"Alama za kusoma (✓✓)",notifSub:"Sauti za ujumbe na simu",msgSound:"Sauti ya ujumbe",vibrate:"Mtetemo (vibration)",themeSub:"Badilisha rangi ya TalkSaap",storageSub:"Picha na ujumbe",help:"Help",helpSub:"Kuhusu TalkSaap",logout:"Log out",logoutSub:"Toka kwenye akaunti",close:"Funga",typeMsg:"Andika ujumbe...",tapChat:"Bonyeza kuchat...",tapCall:"Bonyeza kupiga video call",people:"watu",mine:"Yangu",saved:"Imehifadhiwa ✅",newNumber:"Andika namba mpya ya simu:",badNumber:"Namba si sahihi, andika kama +2557XXXXXXXX"},
+en:{loginSub:"Log in or register",login:"LOG IN",register:"REGISTER",search:"Search person or group",all:"All",unread:"Unread",fav:"Favourites",groups:"Groups",groupName:"Group name",pickPeople:"Choose people:",createGroup:"CREATE GROUP",addPhoto:"Add photo",write:"Write",myGroups:"MY GROUPS 👥",makeCall:"MAKE A CALL 📞",chats:"Chats",updates:"Updates",communities:"Communities",calls:"Calls",settings:"Settings",yourName:"Your name",about:"About me",saveProfile:"SAVE PROFILE",changeNumber:"Change phone number",language:"Language",showOnline:"Show I'm online",readReceipts:"Read receipts (✓✓)",notifSub:"Message and call sounds",msgSound:"Message sound",vibrate:"Vibration",themeSub:"Change TalkSaap color",storageSub:"Photos and messages",help:"Help",helpSub:"About TalkSaap",logout:"Log out",logoutSub:"Sign out of account",close:"Close",typeMsg:"Type a message...",tapChat:"Tap to chat...",tapCall:"Tap for video call",people:"people",mine:"Mine",saved:"Saved ✅",newNumber:"Enter new phone number:",badNumber:"Invalid number, use +2557XXXXXXXX"}};
 let L=localStorage.lang||"sw";
 const T=k=>LANG[L][k]||k;
 window.setLang=l=>{L=l;localStorage.lang=l;
@@ -308,89 +307,19 @@ let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=440;
 o.connect(g);g.connect(audioCtx.destination);o.start();ringOsc=o;setTimeout(()=>{try{o.stop()}catch(e){}},1200);}
 function startRing(){stopRing();beep();ringTimer=setInterval(beep,3000)}
 function stopRing(){if(ringTimer)clearInterval(ringTimer);ringTimer=null;if(ringOsc){try{ringOsc.stop()}catch(e){}ringOsc=null}}
-function showRemote(stream){stopRing();$("remote").srcObject=stream;$("remote").style.display="block";$("remote").muted=false;$("remote").volume=1;$("remote").play().catch(()=>{});$("local").classList.add("pip");$("callState").textContent="✅";}
-function setupCall(call,name,ring){currentCall=call;$("callWin").style.display="block";$("callName").textContent=name;$("callState").textContent="Calling...";$("remote").style.display="none";$("local").classList.remove("pip");
-if(ring)startRing();call.on("stream",showRemote);
-if(call.peerConnection){call.peerConnection.ontrack=e=>{if(e.streams[0])showRemote(e.streams[0])};
-call.peerConnection.oniceconnectionstatechange=()=>{let s=call.peerConnection.iceConnectionState;
-if(s=="connected"||s=="completed"){stopRing();$("callState").textContent="✅"}
-if(s=="failed"){stopRing();$("callState").textContent="❌"}};}
-call.on("close",()=>endCall());}
-async function getMedia(){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{facingMode:facing,width:{ideal:640},height:{ideal:854}}});}
-window.startCall=async(video)=>{
-if(!peerReady)return alert(T("notReady"));
-try{myStream=await getMedia();
-if(!video)myStream.getVideoTracks().forEach(t=>t.enabled=false);
-$("local").srcObject=myStream;$("local").play().catch(()=>{});
-let call=peer.call(pid(chatId),myStream,{metadata:{from:me.email,name:nm(me.email)}});
-if(!call)return alert(T("peerOff"));
-setupCall(call,nm(chatId),true);
-setTimeout(()=>{if(currentCall&&$("callState").textContent=="Calling...")$("callState").textContent=T("peerOff")},20000);
-}catch(e){alert(e.message)}};
-window.callUser=e=>{chatId=e;startCall(true)};
-window.toggleMic=()=>{let t=myStream?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$("micBtn").textContent=t.enabled?"🎤":"🔇";$("micBtn").classList.toggle("off",!t.enabled)};
-window.toggleCam=()=>{let t=myStream?.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$("camBtn").textContent=t.enabled?"🎥":"🚫";$("camBtn").classList.toggle("off",!t.enabled)};
-window.toggleSpeaker=()=>{speaker=!speaker;$("remote").muted=!speaker;$("remote").volume=speaker?1:0.2;$("speakerBtn").textContent=speaker?"🔊":"🔈"};
-window.flipCamera=async()=>{facing=facing=="user"?"environment":"user";
-try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});
-let track=s.getVideoTracks()[0],old=myStream.getVideoTracks()[0];
-myStream.removeTrack(old);old.stop();myStream.addTrack(track);$("local").srcObject=myStream;
-$("local").style.transform=facing=="user"?"scaleX(-1)":"none";
-let sender=currentCall?.peerConnection?.getSenders().find(x=>x.track?.kind=="video");
-if(sender)sender.replaceTrack(track);}catch(e){alert(e.message)}};
-window.endCall=()=>{stopRing();if(currentCall)currentCall.close();
-if(myStream)myStream.getTracks().forEach(t=>t.stop());
-currentCall=null;myStream=null;$("remote").srcObject=null;$("local").srcObject=null;$("callWin").style.display="none";};
-function initPeer(){
-if(peer)peer.destroy();
-peerReady=false;$("peerDot").textContent="🔴";
-peer=new Peer(pid(me.email),{host:"0.peerjs.com",port:443,path:"/",secure:true,config:{iceServers:[
+
+/* SIMU KWA FIREBASE + WebRTC */
+const ICE={iceServers:[
 {urls:"stun:stun.l.google.com:19302"},
 {urls:"stun:stun1.l.google.com:19302"},
 {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
 {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
-{urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}
-]}});
-peer.on("open",()=>{peerReady=true;$("peerDot").textContent="🟢"});
-peer.on("disconnected",()=>{peerReady=false;$("peerDot").textContent="🔴";peer.reconnect()});
-peer.on("error",e=>{
-if(e.type=="unavailable-id"){setTimeout(initPeer,3000)}
-else if(e.type=="peer-unavailable"){stopRing();alert(T("peerOff"));endCall()}
-else alert("Peer: "+e.type)});
-peer.on("call",async call=>{
-startRing();
-let who=call.metadata?.name||"📞";
-let ok=confirm("📞 "+who+" - Video call?");
-stopRing();if(!ok){call.close();return}
-try{myStream=await getMedia();$("local").srcObject=myStream;$("local").play().catch(()=>{});
-call.answer(myStream);setupCall(call,who,false);}catch(e){alert(e.message)}});
-}
-setLang(L);
-onAuthStateChanged(auth,async u=>{me=u;
-if(u){$("login").style.display="none";$("main").style.display="flex";initPeer();
-$("myEmail").textContent=u.email;
-try{await setDoc(doc(db,"users",u.email),{email:u.email},{merge:true})}catch(e){}
-onSnapshot(collection(db,"statuses"),s=>{let a=[],limit=Date.now()/1000-86400;
-s.forEach(d=>{let x=d.data();if(x.createdAt?.seconds>limit)a.push(x)});
-a.sort((x,y)=>y.createdAt.seconds-x.createdAt.seconds);$("statuses").innerHTML="";
-a.forEach(x=>{let d=document.createElement("div");d.className="st";d.onclick=()=>viewStatus(x);
-d.innerHTML="<div class='ring'><div>"+(x.image?"<img src='"+x.image+"'>":"💬")+"</div></div><small>"+(x.email==u.email?T("mine"):nm(x.email))+"</small>";$("statuses").appendChild(d)})});
-onSnapshot(collection(db,"users"),s=>{myUsers=[];profiles={};$("pickUsers").innerHTML="";$("callList").innerHTML="";
-s.forEach(d=>{let x=d.data();profiles[x.email]=x});
-let mine=profiles[u.email]||{};
-$("myName").textContent=mine.name||nm(u.email);$("myAbout").textContent=mine.about||"";
-$("myPhone").textContent=mine.phone?"📱 "+mine.phone:"";$("phoneSub").textContent=mine.phone||"+255...";
-$("nameInput").value=mine.name||"";$("aboutInput").value=mine.about||"";$("phoneInput").value=mine.phone||"";
-$("myAv").innerHTML=mine.photo?"<img src='"+mine.photo+"'>":nm(u.email)[0].toUpperCase();$("myAv").style.background=grad(u.email);
-Object.keys(profiles).forEach(email=>{if(email==u.email)return;myUsers.push(email);
-let p=document.createElement("label");p.className="pick";
-p.innerHTML="<input type='checkbox' value='"+email+"'> "+nm(email);$("pickUsers").appendChild(p);
-let c=document.createElement("div");c.className="chat";c.onclick=()=>callUser(email);
-c.innerHTML=avHtml(email)+"<div class='info'><b>"+nm(email)+"</b><span>"+(profiles[email]?.phone||T("tapCall"))+"</span></div><div>🎥</div>";$("callList").appendChild(c)});drawChats()});
-onSnapshot(query(collection(db,"groups"),where("members","array-contains",u.email)),s=>{myGroups=[];$("groups").innerHTML="";
-s.forEach(d=>{let g={id:d.id,...d.data()};myGroups.push(g);
-let div=document.createElement("div");div.className="chat";div.onclick=()=>openGroup(g);
-div.innerHTML="<div class='av' style='background:"+grad(g.name)+"'>👥</div><div class='info'><b>"+g.name+"</b><span>"+g.members.map(nm).join(", ")+"</span></div>";$("groups").appendChild(div)});drawChats()});
-}else{$("login").style.display="block";$("main").style.display="none"}});
-</script>
-</body></html>
+{urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}]};
+async function getMedia(){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{facingMode:facing,width:{ideal:640},height:{ideal:854}}});}
+function makePC(ref,myRole,otherRole){
+pc=new RTCPeerConnection(ICE);
+myStream.getTracks().forEach(t=>pc.addTrack(t,myStream));
+pc.ontrack=e=>{stopRing();$("remote").srcObject=e.streams[0];
+$("remote").style.display="block";$("remote").muted=false;$("remote").volume=1;
+$("remote").play().catch(()=>{});$("local").classList.add("pip");
+$("callState").textContent="✅ M
