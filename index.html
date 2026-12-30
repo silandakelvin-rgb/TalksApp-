@@ -191,7 +191,7 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <div class="themes" id="themes"></div>
 <div class="sitem" onclick="alert('TalkSaap Firebase')">
 <div class="ic">💾</div><div><b>Storage</b><span data-k="storageSub">Picha na ujumbe</span></div></div>
-<div class="sitem" onclick="alert('TalkSaap v1.6 Kelvin')">
+<div class="sitem" onclick="alert('TalkSaap v1.7 Kelvin')">
 <div class="ic">❓</div><div><b data-k="help">Help</b><span data-k="helpSub">Kuhusu TalkSaap</span></div></div>
 <div class="sitem" onclick="logout()"><div class="ic">🚪</div>
 <div><b class="logout" data-k="logout">Log out</b><span data-k="logoutSub">Toka kwenye akaunti</span></div></div>
@@ -291,11 +291,11 @@ window.sendPhoto=function(inp){if(inp.files[0])shrink(inp.files[0],function(imag
 function render(a){$("msgs").innerHTML="";
 a.forEach(function(m){var d=document.createElement("div");d.className="msg "+(m.email==me.email?"me":"other");
 var tm=m.createdAt?new Date(m.createdAt.seconds*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
-d.innerHTML="<div class='name'>"+nm(m.email)+"</div>"+(m.image?"<img src='"+m.image+"'>":"")+(m.audio?"<audio controls src='"+m.audio+"'></audio>":"")+(m.text||"")+"<div class='time'>"+tm+"</div>";
+d.innerHTML="<div class='name'>"+nm(m.email)+(m.email==me.email?" <span onclick=\"deleteMsg('"+m.id+"')\" style='float:right;font-size:16px'>🗑️</span>":"")+"</div>"+(m.image?"<img src='"+m.image+"'>":"")+(m.audio?"<audio controls src='"+m.audio+"'></audio>":"")+(m.text||"")+"<div class='time'>"+tm+"</div>";
 $("msgs").appendChild(d)});$("msgs").scrollTop=$("msgs").scrollHeight}
 function listen(){if(unsub)unsub();
 var q=chatType=="group"?db.collection("groupMessages").where("groupId","==",chatId):db.collection("privateMessages").where("chatId","==",[me.email,chatId].sort().join("_"));
-unsub=q.onSnapshot(function(s){var a=[];s.forEach(function(d){a.push(d.data())});a.sort(function(x,y){return ((x.createdAt&&x.createdAt.seconds)||0)-((y.createdAt&&y.createdAt.seconds)||0)});render(a)})}
+unsub=q.onSnapshot(function(s){var a=[];s.forEach(function(d){var x=d.data();x.id=d.id;a.push(x)});a.sort(function(x,y){return ((x.createdAt&&x.createdAt.seconds)||0)-((y.createdAt&&y.createdAt.seconds)||0)});render(a)})}
 function show(){$("main").style.display="none";$("win").style.display="flex";listen()}
 window.openGroup=function(g){chatType="group";chatId=g.id;$("ctitle").textContent=g.name;$("cav").innerHTML="👥";$("cav").style.background=grad(g.name);$("csub").textContent=g.members.map(nm).join(", ");$("voiceBtn").style.display="none";$("videoBtn").style.display="none";show()};
 window.openPrivate=function(e){chatType="private";chatId=e;$("ctitle").textContent=nm(e);$("cav").innerHTML=profiles[e]&&profiles[e].photo?"<img src='"+profiles[e].photo+"'>":nm(e)[0].toUpperCase();$("cav").style.background=grad(e);$("csub").textContent=(profiles[e]&&(profiles[e].phone||profiles[e].about))||"online";$("voiceBtn").style.display="block";$("videoBtn").style.display="block";show()};
@@ -435,6 +435,11 @@ var s=Math.floor((Date.now()-recStart)/1000);
 $("text").placeholder="🔴 Inarekodi... 0:"+("0"+s).slice(-2);
 if(s>=60)recorder.stop();},500);
 }catch(e){alert(e.message)}};
+window.deleteMsg=async function(id){
+if(!confirm("Ufute ujumbe huu kwa wote?"))return;
+var col=chatType=="group"?"groupMessages":"privateMessages";
+try{await db.collection(col).doc(id).delete()}
+catch(e){alert(e.message)}};
 setLang(L);
 auth.onAuthStateChanged(async function(u){me=u;
 if(u){$("login").style.display="none";$("main").style.display="flex";
