@@ -53,11 +53,12 @@ input::placeholder{color:rgba(255,255,255,.75)}
 .me{background:linear-gradient(135deg,#7b2ff7,#f107a3);float:right;border-bottom-right-radius:4px}
 .other{float:left;border-bottom-left-radius:4px}
 .msg img{width:100%;border-radius:12px;display:block}
+.msg audio{width:220px;height:40px;display:block}
 .name{color:#7df3ff;font-size:12px;font-weight:bold}
 .me .name{color:#ffe27d}
 .time{color:rgba(255,255,255,.7);font-size:10px;text-align:right}
 .bar{display:flex;gap:6px;padding:10px;background:rgba(18,0,46,.95);align-items:center}
-.bar input{flex:1;border-radius:25px;margin:0}
+.bar input{flex:1;border-radius:25px;margin:0;min-width:0}
 .bar button{width:50px;height:50px;border-radius:50%;border:0;background:linear-gradient(135deg,#00d9ff,#7b2ff7);color:#fff;font-size:18px;flex-shrink:0}
 .bar label{font-size:24px;padding:6px}
 #newGroup{display:none;padding:16px;background:rgba(255,255,255,.1);margin:10px;border-radius:16px}
@@ -190,7 +191,7 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <div class="themes" id="themes"></div>
 <div class="sitem" onclick="alert('TalkSaap Firebase')">
 <div class="ic">💾</div><div><b>Storage</b><span data-k="storageSub">Picha na ujumbe</span></div></div>
-<div class="sitem" onclick="alert('TalkSaap v1.5 Kelvin')">
+<div class="sitem" onclick="alert('TalkSaap v1.6 Kelvin')">
 <div class="ic">❓</div><div><b data-k="help">Help</b><span data-k="helpSub">Kuhusu TalkSaap</span></div></div>
 <div class="sitem" onclick="logout()"><div class="ic">🚪</div>
 <div><b class="logout" data-k="logout">Log out</b><span data-k="logoutSub">Toka kwenye akaunti</span></div></div>
@@ -203,7 +204,7 @@ input::placeholder{color:rgba(255,255,255,.75)}
 <button id="videoBtn" onclick="startCall(true)">🎥</button></div>
 <div id="msgs"></div>
 <div class="bar"><label>📷<input type="file" accept="image/*" hidden onchange="sendPhoto(this)"></label>
-<input id="text"><button onclick="sendMsg()">➤</button></div>
+<input id="text"><button id="recBtn" onclick="toggleVoice()">🎤</button><button onclick="sendMsg()">➤</button></div>
 </div>
 <div id="callWin">
 <video id="remote" autoplay playsinline></video>
@@ -290,7 +291,7 @@ window.sendPhoto=function(inp){if(inp.files[0])shrink(inp.files[0],function(imag
 function render(a){$("msgs").innerHTML="";
 a.forEach(function(m){var d=document.createElement("div");d.className="msg "+(m.email==me.email?"me":"other");
 var tm=m.createdAt?new Date(m.createdAt.seconds*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
-d.innerHTML="<div class='name'>"+nm(m.email)+"</div>"+(m.image?"<img src='"+m.image+"'>":"")+(m.text||"")+"<div class='time'>"+tm+"</div>";
+d.innerHTML="<div class='name'>"+nm(m.email)+"</div>"+(m.image?"<img src='"+m.image+"'>":"")+(m.audio?"<audio controls src='"+m.audio+"'></audio>":"")+(m.text||"")+"<div class='time'>"+tm+"</div>";
 $("msgs").appendChild(d)});$("msgs").scrollTop=$("msgs").scrollHeight}
 function listen(){if(unsub)unsub();
 var q=chatType=="group"?db.collection("groupMessages").where("groupId","==",chatId):db.collection("privateMessages").where("chatId","==",[me.email,chatId].sort().join("_"));
@@ -319,10 +320,13 @@ async function getMedia(){return navigator.mediaDevices.getUserMedia({audio:{ech
 function makePC(ref,myRole,otherRole){
 pc=new RTCPeerConnection(ICE);
 myStream.getTracks().forEach(function(t){pc.addTrack(t,myStream)});
-pc.ontrack=function(e){stopRing();$("remote").srcObject=e.streams[0];
-$("remote").style.display="block";$("remote").muted=false;$("remote").volume=1;
-$("remote").play().catch(function(){});$("local").classList.add("pip");
-$("callState").textContent="✅ Mnaongea sasa";};
+pc.ontrack=function(e){stopRing();
+var r=$("remote");r.srcObject=e.streams[0];
+r.style.display="block";r.muted=true;r.volume=1;
+r.play().then(function(){r.muted=false}).catch(function(){});
+r.onclick=function(){r.muted=false;r.play()};
+$("local").classList.add("pip");
+$("callState").textContent="✅ Mnaongea sasa (bonyeza skrini kama husikii)";};
 pc.onicecandidate=function(e){if(e.candidate)
 db.collection("calls").doc(ref.id).collection(myRole).add(e.candidate.toJSON())};
 pc.oniceconnectionstatechange=function(){
@@ -405,6 +409,32 @@ if(pc)pc.close();pc=null;
 if(myStream)myStream.getTracks().forEach(function(t){t.stop()});myStream=null;
 $("remote").srcObject=null;$("local").srcObject=null;
 $("callWin").style.display="none";};
+var recorder=null,recChunks=[],recStart=0,recTimer=null;
+window.toggleVoice=async function(){
+if(recorder&&recorder.state=="recording"){recorder.stop();return}
+try{
+var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+var mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"";
+recorder=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000});
+recChunks=[];recStart=Date.now();
+recorder.ondataavailable=function(e){recChunks.push(e.data)};
+recorder.onstop=function(){
+clearInterval(recTimer);
+stream.getTracks().forEach(function(t){t.stop()});
+$("recBtn").textContent="🎤";$("recBtn").style.background="";
+$("text").placeholder=T("typeMsg");
+var blob=new Blob(recChunks,{type:recorder.mimeType});
+if(blob.size>700000)return alert("Voice note ni ndefu mno, rekodi chini ya dakika 1");
+var r=new FileReader();
+r.onload=function(){save({text:"",audio:r.result})};
+r.readAsDataURL(blob);};
+recorder.start();
+$("recBtn").textContent="⏹️";$("recBtn").style.background="#ff2d3f";
+recTimer=setInterval(function(){
+var s=Math.floor((Date.now()-recStart)/1000);
+$("text").placeholder="🔴 Inarekodi... 0:"+("0"+s).slice(-2);
+if(s>=60)recorder.stop();},500);
+}catch(e){alert(e.message)}};
 setLang(L);
 auth.onAuthStateChanged(async function(u){me=u;
 if(u){$("login").style.display="none";$("main").style.display="flex";
