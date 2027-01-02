@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TalkSaap</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#111b21;color:#e9edef}
 .app{max-width:480px;height:100dvh;margin:auto;display:flex;flex-direction:column;background:#111b21}
 header{background:#202c33;padding:15px;display:flex;justify-content:space-between;align-items:center}
 header h1{color:#00a884;font-size:22px}
-.icon-btn{background:none;border:none;color:#e9edef;font-size:20px;cursor:pointer;margin-left:16px}
+.icon-btn{background:none;border:0;color:#e9edef;font-size:20px;cursor:pointer;margin-left:15px}
 .page{flex:1;overflow-y:auto;display:none;padding-bottom:15px}
 .page.active{display:block}
 .search{padding:10px}.search input{width:100%;padding:11px 15px;border:0;border-radius:10px;background:#202c33;color:#fff;outline:0}
@@ -21,7 +22,7 @@ header h1{color:#00a884;font-size:22px}
 .avatar{width:52px;height:52px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:21px;flex-shrink:0;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .info{flex:1;min-width:0}.row{display:flex;justify-content:space-between;gap:10px}
-.name{font-weight:bold}.small{font-size:13px;color:#8696a0;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name{font-weight:bold;word-break:break-all}.small{font-size:13px;color:#8696a0;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .time{font-size:12px;color:#8696a0}.badge{background:#00a884;color:#111b21;border-radius:50%;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
 .ticks{letter-spacing:-4px;margin-right:7px;color:#8696a0}.ticks.read{color:#53bdeb}
 .bottom{background:#202c33;display:flex;border-top:1px solid #2a3942}
@@ -30,7 +31,6 @@ header h1{color:#00a884;font-size:22px}
 .bottom button.active{color:#00a884}
 .section{padding:16px 15px 6px;font-weight:bold;color:#00a884}
 .status-ring{border:3px solid #00a884;padding:2px;background:none}
-.call-icons button{background:none;border:0;font-size:20px;margin-left:14px;cursor:pointer}
 #chatPage{display:none;flex:1;flex-direction:column;min-height:0}
 .chat-head{background:#202c33;padding:9px 13px;display:flex;align-items:center;gap:10px}
 .chat-head .avatar{width:42px;height:42px;font-size:17px}
@@ -47,12 +47,13 @@ header h1{color:#00a884;font-size:22px}
 .fab{position:fixed;right:max(18px,calc(50% - 222px));bottom:82px;width:56px;height:56px;border-radius:16px;border:0;background:#00a884;color:#fff;font-size:27px;cursor:pointer}
 .setting{display:flex;justify-content:space-between;align-items:center;padding:17px 15px;border-bottom:1px solid #202c33}
 .switch{width:48px;height:27px;accent-color:#00a884}
-.modal{display:none;position:fixed;inset:0;background:#0b141a;z-index:10;text-align:center;padding-top:90px}
-.modal .avatar{width:110px;height:110px;font-size:44px;margin:0 auto 18px}
-.call-actions{margin-top:70px;display:flex;justify-content:center;gap:28px}
+.input{flex:1;padding:12px;border-radius:10px;border:0;background:#202c33;color:#fff;min-width:0}
+.modal{display:none;position:fixed;inset:0;background:#0b141a;z-index:10;text-align:center;padding-top:25px}
+#remoteVideo{width:100%;height:55vh;background:#000;object-fit:cover}
+#localVideo{width:110px;height:150px;object-fit:cover;position:absolute;right:15px;top:15px;border-radius:10px;background:#202c33}
+.call-actions{margin-top:35px;display:flex;justify-content:center;gap:28px}
 .call-actions button{width:62px;height:62px;border-radius:50%;border:0;font-size:25px;cursor:pointer}
 .end{background:#ea0038;color:#fff}.mute{background:#202c33;color:#fff}
-video{width:100%;max-height:55vh;background:#000;display:none}
 </style>
 </head>
 <body>
@@ -60,11 +61,10 @@ video{width:100%;max-height:55vh;background:#000;display:none}
 
 <div id="main" style="display:flex;flex-direction:column;flex:1;min-height:0">
 <header><h1 id="title">TalkSaap</h1><div>
-<button class="icon-btn" onclick="document.getElementById('statusPhoto').click()">📷</button>
-<button class="icon-btn" onclick="showPage('settings',this)">⋮</button>
+<button class="icon-btn" onclick="statusPhoto.click()">📷</button>
+<button class="icon-btn" onclick="showPage('settings')">⋮</button>
 </div></header>
 
-<!-- CHATS -->
 <section id="chats" class="page active">
 <div class="search"><input id="search" placeholder="Tafuta au anza chat mpya"></div>
 <div class="tabs"><button class="active">Zote</button><button>Haijasomwa</button><button>Vipendwa</button><button onclick="showPage('groups')">Vikundi</button></div>
@@ -72,10 +72,9 @@ video{width:100%;max-height:55vh;background:#000;display:none}
 <button class="fab" onclick="newChat()">＋</button>
 </section>
 
-<!-- STATUS -->
 <section id="status" class="page">
 <div class="section">Hali</div>
-<div class="item" onclick="document.getElementById('statusPhoto').click()">
+<div class="item" onclick="statusPhoto.click()">
 <div class="avatar status-ring" id="myStatus">＋</div>
 <div class="info"><div class="name">Hali yangu</div><div class="small">Gusa kuongeza status</div></div>
 </div>
@@ -84,20 +83,28 @@ video{width:100%;max-height:55vh;background:#000;display:none}
 <div id="statusList"></div>
 </section>
 
-<!-- GROUPS -->
 <section id="groups" class="page">
 <div class="section">Vikundi</div>
 <div class="item" onclick="createGroup()"><div class="avatar">👥</div><div class="info"><div class="name">Tengeneza kikundi kipya</div><div class="small">Ongeza wanachama</div></div></div>
 <div id="groupList"></div>
 </section>
 
-<!-- CALLS -->
 <section id="calls" class="page">
+<div class="section">ID yako ya kupigiwa</div>
+<div class="item">
+<div class="info"><div class="name" id="myPeerId">Inatengeneza ID...</div>
+<div class="small">Mtumie mwenzako hii ID, naye akutumie yake</div></div>
+<button class="icon-btn" onclick="copyMyId()">📋</button>
+</div>
+<div class="item"><input class="input" id="friendId" placeholder="Weka ID ya mwenzako hapa"></div>
+<div class="item" style="gap:12px">
+<button class="round" onclick="callById('voice')">📞</button><span>Voice Call</span>
+<button class="round" onclick="callById('video')">📹</button><span>Video Call</span>
+</div>
 <div class="section">Simu za hivi karibuni</div>
 <div id="callList"></div>
 </section>
 
-<!-- SETTINGS -->
 <section id="settings" class="page">
 <div class="item"><div class="avatar">K</div><div class="info"><div class="name">Kelvin Silanda</div><div class="small">Habari! Ninatumia TalkSaap</div></div></div>
 <div class="setting"><span>🔔 Arifa</span><input class="switch" type="checkbox" checked></div>
@@ -118,7 +125,6 @@ video{width:100%;max-height:55vh;background:#000;display:none}
 </nav>
 </div>
 
-<!-- CHAT NDANI -->
 <div id="chatPage">
 <div class="chat-head">
 <button class="back" onclick="closeChat()">←</button>
@@ -132,24 +138,26 @@ video{width:100%;max-height:55vh;background:#000;display:none}
 <form class="send-box" onsubmit="sendMessage(event)">
 <button type="button" class="attach" onclick="addEmoji()">😊</button>
 <input type="text" id="input" placeholder="Andika ujumbe" autocomplete="off">
-<button type="button" class="attach" onclick="document.getElementById('photo').click()">📎</button>
-<button type="button" class="attach" onclick="document.getElementById('photo').click()">📷</button>
+<button type="button" class="attach" onclick="photo.click()">📎</button>
+<button type="button" class="attach" onclick="photo.click()">📷</button>
 <input type="file" id="photo" accept="image/*" hidden onchange="sendPhoto(event)">
 <button class="round" id="sendBtn">🎤</button>
 </form>
 </div>
 </div>
 
-<!-- CALL SCREEN -->
 <div class="modal" id="callModal">
+<video id="remoteVideo" autoplay playsinline></video>
 <video id="localVideo" autoplay muted playsinline></video>
-<div class="avatar" id="callAvatar">K</div>
-<h2 id="callName"></h2><p class="small" id="callType"></p>
+<audio id="remoteAudio" autoplay></audio>
+<h2 id="callName" style="margin-top:18px"></h2>
+<p class="small" id="callType"></p>
 <div class="call-actions">
-<button class="mute" onclick="alert('Sauti imezimwa')">🔇</button>
+<button class="mute" id="muteBtn" onclick="toggleMute()">🎤</button>
 <button class="end" onclick="endCall()">📞</button>
-<button class="mute" onclick="alert('Spika imewashwa')">🔊</button>
-</div></div>
+<button class="mute" onclick="toggleSpeaker()">🔊</button>
+</div>
+</div>
 
 <script>
 let chats=[
@@ -160,7 +168,7 @@ let chats=[
 ];
 let statuses=[{name:"Juma",time:"Dakika 20 zilizopita"},{name:"Mama",time:"Saa 1 iliyopita"}];
 let calls=[{name:"Kelvin",type:"📹 Video call",time:"Leo 11:30"},{name:"Mama",type:"📞 Voice call",time:"Jana 20:15"}];
-let current=null,stream=null;
+let current=null;
 
 const ticks=s=>s==="sent"?'<span class="ticks">✓</span>':s==="delivered"?'<span class="ticks">✓✓</span>':s==="read"?'<span class="ticks read">✓✓</span>':"";
 const now=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
@@ -169,8 +177,8 @@ function showPage(id,btn){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));
-if(btn&&btn.parentElement.classList.contains('bottom'))btn.classList.add('active');
-document.getElementById('title').textContent={chats:'TalkSaap',status:'Status',groups:'Groups',calls:'Calls',settings:'Settings'}[id];
+if(btn)btn.classList.add('active');
+title.textContent={chats:'TalkSaap',status:'Status',groups:'Groups',calls:'Calls',settings:'Settings'}[id];
 }
 function chatHTML(c){
 let l=c.messages[c.messages.length-1];
@@ -181,11 +189,11 @@ return `<div class="item" onclick="openChat(${c.id})">
 ${c.unread?`<span class="badge">${c.unread}</span>`:''}</div></div></div>`;
 }
 function render(){
-let q=document.getElementById('search').value.toLowerCase();
-document.getElementById('chatList').innerHTML=chats.filter(c=>c.name.toLowerCase().includes(q)).map(chatHTML).join('');
-document.getElementById('groupList').innerHTML=chats.filter(c=>c.group).map(chatHTML).join('');
-document.getElementById('statusList').innerHTML=statuses.map(s=>`<div class="item"><div class="avatar status-ring">${s.name[0]}</div><div class="info"><div class="name">${s.name}</div><div class="small">${s.time}</div></div></div>`).join('');
-document.getElementById('callList').innerHTML=calls.map(c=>`<div class="item"><div class="avatar">${c.name[0]}</div><div class="info"><div class="name">${c.name}</div><div class="small">${c.type} • ${c.time}</div></div><div class="call-icons"><button onclick="callPerson('${c.name}','video')">📹</button><button onclick="callPerson('${c.name}','voice')">📞</button></div></div>`).join('');
+let q=search.value.toLowerCase();
+chatList.innerHTML=chats.filter(c=>c.name.toLowerCase().includes(q)).map(chatHTML).join('');
+groupList.innerHTML=chats.filter(c=>c.group).map(chatHTML).join('');
+statusList.innerHTML=statuses.map(s=>`<div class="item"><div class="avatar status-ring">${s.name[0]}</div><div class="info"><div class="name">${s.name}</div><div class="small">${s.time}</div></div></div>`).join('');
+callList.innerHTML=calls.map(c=>`<div class="item"><div class="avatar">${c.name[0]}</div><div class="info"><div class="name">${c.name}</div><div class="small">${c.type} • ${c.time}</div></div></div>`).join('');
 }
 function openChat(id){
 current=chats.find(c=>c.id===id);current.unread=0;
@@ -212,15 +220,15 @@ setTimeout(()=>{current.messages.push({text:'Sawa, nimekupata 👍',time:now(),f
 }
 function sendPhoto(e){
 let file=e.target.files[0];if(!file)return;
-let reader=new FileReader();
-reader.onload=()=>{let msg={image:reader.result,text:'',time:now(),fromMe:true,status:'sent'};current.messages.push(msg);renderMessages();deliver(msg)};
-reader.readAsDataURL(file);
+let r=new FileReader();
+r.onload=()=>{let msg={image:r.result,text:'',time:now(),fromMe:true,status:'sent'};current.messages.push(msg);renderMessages();deliver(msg)};
+r.readAsDataURL(file);
 }
 function addStatus(e){
 let file=e.target.files[0];if(!file)return;
-let reader=new FileReader();
-reader.onload=()=>{myStatus.innerHTML=`<img src="${reader.result}">`;alert('Status imewekwa ✅')};
-reader.readAsDataURL(file);
+let r=new FileReader();
+r.onload=()=>{myStatus.innerHTML=`<img src="${r.result}">`;alert('Status imewekwa ✅')};
+r.readAsDataURL(file);
 }
 function createGroup(){
 let name=prompt('Jina la group:');if(!name)return;
@@ -231,25 +239,83 @@ function newChat(){
 let name=prompt('Jina la mtu:');if(!name)return;
 chats.unshift({id:Date.now(),name,group:false,unread:0,messages:[{text:'Habari 👋',time:now(),fromMe:false}]});render();
 }
-async function callPerson(name,type){
-callName.textContent=name;callAvatar.textContent=name[0];
-callType.textContent=type==='video'?'Video call inaunganisha...':'Voice call inaunganisha...';
-callModal.style.display='block';
-calls.unshift({name,type:type==='video'?'📹 Video call':'📞 Voice call',time:'Sasa hivi'});render();
-if(type==='video'){
-try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-localVideo.srcObject=stream;localVideo.style.display='block';callAvatar.style.display='none';}
-catch(e){callType.textContent='Kamera haikuruhusiwa, ni voice tu'}
-}
-}
-function startCall(type){callPerson(current.name,type)}
-function endCall(){
-callModal.style.display='none';localVideo.style.display='none';callAvatar.style.display='flex';
-if(stream)stream.getTracks().forEach(t=>t.stop());
-}
 function addEmoji(){input.value+='😊';input.focus();sendBtn.textContent='➤'}
 input.addEventListener('input',()=>sendBtn.textContent=input.value.trim()?'➤':'🎤');
 search.addEventListener('input',render);
+
+/* ===== VOICE + VIDEO CALL YENYE SAUTI ===== */
+let peer=new Peer(),currentCall=null,localStream=null,isMuted=false;
+
+peer.on('open',id=>myPeerId.textContent=id);
+peer.on('error',e=>alert('Hitilafu ya simu: '+e.type));
+
+peer.on('call',async call=>{
+if(!confirm('Simu inakuja. Unapokea?'))return;
+try{
+localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+localVideo.srcObject=localStream;
+callModal.style.display='block';
+callName.textContent='Simu inaendelea';
+callType.textContent='Inaunganisha...';
+call.answer(localStream);
+setupCall(call);
+}catch(e){alert('Ruhusu mic na kamera kwanza')}
+});
+
+async function callById(type){
+let id=friendId.value.trim();
+if(!id)return alert('Weka ID ya mwenzako kwanza');
+try{
+localStream=await navigator.mediaDevices.getUserMedia({video:type==='video',audio:true});
+localVideo.srcObject=localStream;
+callModal.style.display='block';
+callName.textContent=id;
+callType.textContent=type==='video'?'Video call inapiga...':'Voice call inapiga...';
+calls.unshift({name:id,type:type==='video'?'📹 Video call':'📞 Voice call',time:'Sasa hivi'});render();
+setupCall(peer.call(id,localStream));
+}catch(e){alert('Ruhusu mic na kamera kwanza')}
+}
+
+function setupCall(call){
+currentCall=call;
+call.on('stream',remoteStream=>{
+callType.textContent='Mmeunganishwa ✅';
+remoteVideo.srcObject=remoteStream;
+remoteAudio.srcObject=remoteStream;
+remoteVideo.play().catch(()=>{});
+remoteAudio.play().catch(()=>{});
+});
+call.on('close',endCall);
+call.on('error',()=>alert('Simu imekatika'));
+}
+
+function startCall(type){
+closeChat();showPage('calls');
+alert('Weka ID ya '+current.name+' hapa, halafu bonyeza '+(type==='video'?'📹 Video Call':'📞 Voice Call'));
+}
+function toggleMute(){
+if(!localStream)return;
+isMuted=!isMuted;
+localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted);
+muteBtn.textContent=isMuted?'🔇':'🎤';
+}
+function toggleSpeaker(){
+remoteAudio.muted=!remoteAudio.muted;
+remoteVideo.muted=remoteAudio.muted;
+alert(remoteAudio.muted?'Spika imezimwa 🔇':'Spika imewashwa 🔊');
+}
+function endCall(){
+if(currentCall)currentCall.close();
+if(localStream)localStream.getTracks().forEach(t=>t.stop());
+callModal.style.display='none';
+remoteVideo.srcObject=null;remoteAudio.srcObject=null;localVideo.srcObject=null;
+currentCall=null;localStream=null;
+}
+function copyMyId(){
+navigator.clipboard.writeText(myPeerId.textContent);
+alert('ID ime-copyiwa 📋');
+}
+
 render();
 </script>
 </body>
