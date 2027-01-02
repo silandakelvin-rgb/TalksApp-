@@ -61,7 +61,7 @@ header h1{color:#00a884;font-size:22px}
 
 <div id="main" style="display:flex;flex-direction:column;flex:1;min-height:0">
 <header><h1 id="title">TalkSaap</h1><div>
-<button class="icon-btn" onclick="statusPhoto.click()">📷</button>
+<button class="icon-btn" onclick="document.getElementById('statusPhoto').click()">📷</button>
 <button class="icon-btn" onclick="showPage('settings')">⋮</button>
 </div></header>
 
@@ -74,7 +74,7 @@ header h1{color:#00a884;font-size:22px}
 
 <section id="status" class="page">
 <div class="section">Hali</div>
-<div class="item" onclick="statusPhoto.click()">
+<div class="item" onclick="document.getElementById('statusPhoto').click()">
 <div class="avatar status-ring" id="myStatus">＋</div>
 <div class="info"><div class="name">Hali yangu</div><div class="small">Gusa kuongeza status</div></div>
 </div>
@@ -138,8 +138,8 @@ header h1{color:#00a884;font-size:22px}
 <form class="send-box" onsubmit="sendMessage(event)">
 <button type="button" class="attach" onclick="addEmoji()">😊</button>
 <input type="text" id="input" placeholder="Andika ujumbe" autocomplete="off">
-<button type="button" class="attach" onclick="photo.click()">📎</button>
-<button type="button" class="attach" onclick="photo.click()">📷</button>
+<button type="button" class="attach" onclick="document.getElementById('photo').click()">📎</button>
+<button type="button" class="attach" onclick="document.getElementById('photo').click()">📷</button>
 <input type="file" id="photo" accept="image/*" hidden onchange="sendPhoto(event)">
 <button class="round" id="sendBtn">🎤</button>
 </form>
@@ -170,15 +170,16 @@ let statuses=[{name:"Juma",time:"Dakika 20 zilizopita"},{name:"Mama",time:"Saa 1
 let calls=[{name:"Kelvin",type:"📹 Video call",time:"Leo 11:30"},{name:"Mama",type:"📞 Voice call",time:"Jana 20:15"}];
 let current=null;
 
+const $=id=>document.getElementById(id);
 const ticks=s=>s==="sent"?'<span class="ticks">✓</span>':s==="delivered"?'<span class="ticks">✓✓</span>':s==="read"?'<span class="ticks read">✓✓</span>':"";
 const now=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
 
 function showPage(id,btn){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
+$(id).classList.add('active');
 document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));
 if(btn)btn.classList.add('active');
-title.textContent={chats:'TalkSaap',status:'Status',groups:'Groups',calls:'Calls',settings:'Settings'}[id];
+$('title').textContent={chats:'TalkSaap',status:'Status',groups:'Groups',calls:'Calls',settings:'Settings'}[id];
 }
 function chatHTML(c){
 let l=c.messages[c.messages.length-1];
@@ -189,33 +190,36 @@ return `<div class="item" onclick="openChat(${c.id})">
 ${c.unread?`<span class="badge">${c.unread}</span>`:''}</div></div></div>`;
 }
 function render(){
-let q=search.value.toLowerCase();
-chatList.innerHTML=chats.filter(c=>c.name.toLowerCase().includes(q)).map(chatHTML).join('');
-groupList.innerHTML=chats.filter(c=>c.group).map(chatHTML).join('');
-statusList.innerHTML=statuses.map(s=>`<div class="item"><div class="avatar status-ring">${s.name[0]}</div><div class="info"><div class="name">${s.name}</div><div class="small">${s.time}</div></div></div>`).join('');
-callList.innerHTML=calls.map(c=>`<div class="item"><div class="avatar">${c.name[0]}</div><div class="info"><div class="name">${c.name}</div><div class="small">${c.type} • ${c.time}</div></div></div>`).join('');
+let q=$('search').value.toLowerCase();
+$('chatList').innerHTML=chats.filter(c=>c.name.toLowerCase().includes(q)).map(chatHTML).join('');
+$('groupList').innerHTML=chats.filter(c=>c.group).map(chatHTML).join('');
+$('statusList').innerHTML=statuses.map(s=>`<div class="item"><div class="avatar status-ring">${s.name[0]}</div><div class="info"><div class="name">${s.name}</div><div class="small">${s.time}</div></div></div>`).join('');
+$('callList').innerHTML=calls.map(c=>`<div class="item"><div class="avatar">${c.name[0]}</div><div class="info"><div class="name">${c.name}</div><div class="small">${c.type} • ${c.time}</div></div></div>`).join('');
 }
 function openChat(id){
 current=chats.find(c=>c.id===id);current.unread=0;
-headName.textContent=current.name;headAvatar.textContent=current.group?'👥':current.name[0];
-headSub.textContent=current.group?current.members:'mtandaoni';
-main.style.display='none';chatPage.style.display='flex';renderMessages();render();
+$('headName').textContent=current.name;
+$('headAvatar').textContent=current.group?'👥':current.name[0];
+$('headSub').textContent=current.group?current.members:'mtandaoni';
+$('main').style.display='none';$('chatPage').style.display='flex';
+renderMessages();render();
 }
-function closeChat(){chatPage.style.display='none';main.style.display='flex';render()}
+function closeChat(){$('chatPage').style.display='none';$('main').style.display='flex';render()}
 function renderMessages(){
-messages.innerHTML=current.messages.map(m=>`<div class="bubble ${m.fromMe?'me':'them'}">
+$('messages').innerHTML=current.messages.map(m=>`<div class="bubble ${m.fromMe?'me':'them'}">
 ${m.image?`<img src="${m.image}">`:''}${m.text||''}
 <span class="meta">${m.time}${m.fromMe?ticks(m.status):''}</span></div>`).join('');
-messages.scrollTop=messages.scrollHeight;
+$('messages').scrollTop=$('messages').scrollHeight;
 }
 function deliver(msg){
 setTimeout(()=>{msg.status='delivered';renderMessages();render()},700);
-setTimeout(()=>{if(readReceipts.checked)msg.status='read';renderMessages();render()},1600);
+setTimeout(()=>{if($('readReceipts').checked)msg.status='read';renderMessages();render()},1600);
 }
 function sendMessage(e){
-e.preventDefault();let text=input.value.trim();if(!text)return;
+e.preventDefault();let text=$('input').value.trim();if(!text)return;
 let msg={text,time:now(),fromMe:true,status:'sent'};
-current.messages.push(msg);input.value='';sendBtn.textContent='🎤';renderMessages();deliver(msg);
+current.messages.push(msg);$('input').value='';$('sendBtn').textContent='🎤';
+renderMessages();deliver(msg);
 setTimeout(()=>{current.messages.push({text:'Sawa, nimekupata 👍',time:now(),fromMe:false});renderMessages()},2500);
 }
 function sendPhoto(e){
@@ -227,7 +231,7 @@ r.readAsDataURL(file);
 function addStatus(e){
 let file=e.target.files[0];if(!file)return;
 let r=new FileReader();
-r.onload=()=>{myStatus.innerHTML=`<img src="${r.result}">`;alert('Status imewekwa ✅')};
+r.onload=()=>{$('myStatus').innerHTML=`<img src="${r.result}">`;alert('Status imewekwa ✅')};
 r.readAsDataURL(file);
 }
 function createGroup(){
@@ -239,38 +243,44 @@ function newChat(){
 let name=prompt('Jina la mtu:');if(!name)return;
 chats.unshift({id:Date.now(),name,group:false,unread:0,messages:[{text:'Habari 👋',time:now(),fromMe:false}]});render();
 }
-function addEmoji(){input.value+='😊';input.focus();sendBtn.textContent='➤'}
-input.addEventListener('input',()=>sendBtn.textContent=input.value.trim()?'➤':'🎤');
-search.addEventListener('input',render);
+function addEmoji(){$('input').value+='😊';$('input').focus();$('sendBtn').textContent='➤'}
+$('input').addEventListener('input',()=>$('sendBtn').textContent=$('input').value.trim()?'➤':'🎤');
+$('search').addEventListener('input',render);
+render();
 
-/* ===== VOICE + VIDEO CALL YENYE SAUTI ===== */
-let peer=new Peer(),currentCall=null,localStream=null,isMuted=false;
+/* ===== VOICE + VIDEO CALL ===== */
+let peer=null,currentCall=null,localStream=null,isMuted=false;
+try{peer=new Peer()}catch(e){console.log('PeerJS haikuload')}
 
-peer.on('open',id=>myPeerId.textContent=id);
+if(peer){
+peer.on('open',id=>$('myPeerId').textContent=id);
 peer.on('error',e=>alert('Hitilafu ya simu: '+e.type));
-
 peer.on('call',async call=>{
 if(!confirm('Simu inakuja. Unapokea?'))return;
 try{
 localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-localVideo.srcObject=localStream;
-callModal.style.display='block';
-callName.textContent='Simu inaendelea';
-callType.textContent='Inaunganisha...';
+$('localVideo').srcObject=localStream;
+$('callModal').style.display='block';
+$('callName').textContent='Simu inaendelea';
+$('callType').textContent='Inaunganisha...';
 call.answer(localStream);
 setupCall(call);
 }catch(e){alert('Ruhusu mic na kamera kwanza')}
 });
+}else{
+$('myPeerId').textContent='Hakuna mtandao wa simu';
+}
 
 async function callById(type){
-let id=friendId.value.trim();
+if(!peer)return alert('Simu haipatikani, angalia mtandao');
+let id=$('friendId').value.trim();
 if(!id)return alert('Weka ID ya mwenzako kwanza');
 try{
 localStream=await navigator.mediaDevices.getUserMedia({video:type==='video',audio:true});
-localVideo.srcObject=localStream;
-callModal.style.display='block';
-callName.textContent=id;
-callType.textContent=type==='video'?'Video call inapiga...':'Voice call inapiga...';
+$('localVideo').srcObject=localStream;
+$('callModal').style.display='block';
+$('callName').textContent=id;
+$('callType').textContent=type==='video'?'Video call inapiga...':'Voice call inapiga...';
 calls.unshift({name:id,type:type==='video'?'📹 Video call':'📞 Voice call',time:'Sasa hivi'});render();
 setupCall(peer.call(id,localStream));
 }catch(e){alert('Ruhusu mic na kamera kwanza')}
@@ -279,44 +289,48 @@ setupCall(peer.call(id,localStream));
 function setupCall(call){
 currentCall=call;
 call.on('stream',remoteStream=>{
-callType.textContent='Mmeunganishwa ✅';
-remoteVideo.srcObject=remoteStream;
-remoteAudio.srcObject=remoteStream;
-remoteVideo.play().catch(()=>{});
-remoteAudio.play().catch(()=>{});
+$('callType').textContent='Mmeunganishwa ✅';
+$('remoteVideo').srcObject=remoteStream;
+$('remoteAudio').srcObject=remoteStream;
+$('remoteVideo').play().catch(()=>{});
+$('remoteAudio').play().catch(()=>{});
 });
 call.on('close',endCall);
 call.on('error',()=>alert('Simu imekatika'));
 }
 
 function startCall(type){
-closeChat();showPage('calls');
-alert('Weka ID ya '+current.name+' hapa, halafu bonyeza '+(type==='video'?'📹 Video Call':'📞 Voice Call'));
+let savedId=localStorage.getItem('peer_'+current.name);
+if(!savedId){
+savedId=prompt('Weka ID ya '+current.name+' ya TalkSaap:');
+if(!savedId)return;
+localStorage.setItem('peer_'+current.name,savedId.trim());
+}
+$('friendId').value=savedId;
+callById(type);
 }
 function toggleMute(){
 if(!localStream)return;
 isMuted=!isMuted;
 localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted);
-muteBtn.textContent=isMuted?'🔇':'🎤';
+$('muteBtn').textContent=isMuted?'🔇':'🎤';
 }
 function toggleSpeaker(){
-remoteAudio.muted=!remoteAudio.muted;
-remoteVideo.muted=remoteAudio.muted;
-alert(remoteAudio.muted?'Spika imezimwa 🔇':'Spika imewashwa 🔊');
+$('remoteAudio').muted=!$('remoteAudio').muted;
+$('remoteVideo').muted=$('remoteAudio').muted;
+alert($('remoteAudio').muted?'Spika imezimwa 🔇':'Spika imewashwa 🔊');
 }
 function endCall(){
 if(currentCall)currentCall.close();
 if(localStream)localStream.getTracks().forEach(t=>t.stop());
-callModal.style.display='none';
-remoteVideo.srcObject=null;remoteAudio.srcObject=null;localVideo.srcObject=null;
+$('callModal').style.display='none';
+$('remoteVideo').srcObject=null;$('remoteAudio').srcObject=null;$('localVideo').srcObject=null;
 currentCall=null;localStream=null;
 }
 function copyMyId(){
-navigator.clipboard.writeText(myPeerId.textContent);
+navigator.clipboard.writeText($('myPeerId').textContent);
 alert('ID ime-copyiwa 📋');
 }
-
-render();
 </script>
 </body>
 </html>
