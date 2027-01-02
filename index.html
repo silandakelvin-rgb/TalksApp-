@@ -81,14 +81,15 @@ button{cursor:pointer}
 </section>
 
 <section id="calls" class="page">
-<div class="section">ID yako ya kupigiwa</div>
-<div class="item"><div class="info"><div class="name" id="myPeerId">Inatengeneza ID...</div>
-<div class="small">Mtumie mwenzako hii ID</div></div>
+<div class="section">Jina lako la TalkSaap</div>
+<div class="item"><div class="info"><div class="name" id="myPeerId">Inaunganisha...</div>
+<div class="small">Mwambie mwenzako akupigie kwa jina hili</div></div>
 <button class="icon" onclick="copyMyId()">📋</button></div>
-<div class="item"><input class="input" id="friendId" placeholder="Weka ID ya mwenzako, siyo email"></div>
+<div class="item"><input class="input" id="friendId" placeholder="Weka jina la mwenzako, mfano chekavibe"></div>
 <div class="item"><button class="round" onclick="callById('voice')">📞</button><span>Voice</span>
 <button class="round" onclick="callById('video')">📹</button><span>Video</span></div>
-<div class="item" onclick="clearIds()"><div class="info"><div class="name">🗑️ Futa ID zilizohifadhiwa</div></div></div>
+<div class="item" onclick="changeName()"><div class="info"><div class="name">✏️ Badilisha jina langu</div></div></div>
+<div class="item" onclick="clearIds()"><div class="info"><div class="name">🗑️ Futa majina yaliyohifadhiwa</div></div></div>
 <div class="section">Simu za hivi karibuni</div><div id="callList"></div>
 </section>
 
@@ -201,10 +202,20 @@ $('search').oninput=render;
 render();
 
 let peer=null,currentCall=null,localStream=null,isMuted=false;
-try{peer=new Peer()}catch(e){}
+let myName=localStorage.getItem('myName');
+if(!myName){
+myName=prompt('Chagua jina lako la TalkSaap, mfano kelvin:');
+myName=(myName||'mtumiaji'+Date.now()).toLowerCase().replace(/[^a-z0-9]/g,'');
+localStorage.setItem('myName',myName);
+}
+try{peer=new Peer('talksaap-'+myName)}catch(e){}
 if(peer){
-peer.on('open',id=>$('myPeerId').textContent=id);
-peer.on('error',e=>alert('Hitilafu ya simu: '+e.type));
+peer.on('open',()=>$('myPeerId').textContent=myName);
+peer.on('error',e=>{
+if(e.type=='peer-unavailable')alert('Mtu huyo hayupo mtandaoni. Hakikisha amefungua TalkSaap na jina ni sahihi');
+else if(e.type=='unavailable-id')alert('Jina hilo linatumika. Nenda Calls > Badilisha jina langu');
+else alert('Hitilafu ya simu: '+e.type);
+});
 peer.on('call',async call=>{
 if(!confirm('Simu inakuja. Unapokea?'))return;
 try{localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
@@ -212,19 +223,19 @@ $('localVideo').srcObject=localStream;$('localVideo').classList.remove('connecte
 $('callModal').style.display='block';$('callName').textContent='Simu inaendelea';
 $('callType').textContent='Inaunganisha...';call.answer(localStream);setupCall(call);
 }catch(e){alert('Ruhusu mic na kamera')}});
-}else $('myPeerId').textContent='Hakuna mtandao wa simu';
+}else $('myPeerId').textContent='Hakuna mtandao';
 
 async function callById(type){
 if(!peer)return alert('Angalia mtandao');
-let id=$('friendId').value.trim();
-if(!id)return alert('Weka ID ya mwenzako');
-if(id.includes('@'))return alert('Hiyo ni email, siyo ID');
-if(id==$('myPeerId').textContent)return alert('Huwezi kujipigia');
+let jina=$('friendId').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+if(!jina)return alert('Weka jina la mwenzako');
+if(jina==myName)return alert('Huwezi kujipigia mwenyewe');
+let id='talksaap-'+jina;
 try{localStream=await navigator.mediaDevices.getUserMedia({video:type=='video',audio:true});
 $('localVideo').srcObject=localStream;$('localVideo').classList.remove('connected');
-$('callModal').style.display='block';$('callName').textContent=id;
+$('callModal').style.display='block';$('callName').textContent=jina;
 $('callType').textContent='Inapiga...';
-calls.unshift({name:id,type:type=='video'?'📹 Video call':'📞 Voice call',time:'Sasa hivi'});render();
+calls.unshift({name:jina,type:type=='video'?'📹 Video call':'📞 Voice call',time:'Sasa hivi'});render();
 setupCall(peer.call(id,localStream));
 }catch(e){alert('Ruhusu mic na kamera')}}
 function setupCall(call){currentCall=call;
@@ -237,12 +248,13 @@ v.muted=false;a.muted=false;v.volume=1;a.volume=1;
 v.play().catch(()=>{});a.play().catch(()=>{})}
 function startCall(type){
 let id=localStorage.getItem('peer_'+current.name);
-if(!id||id.includes('@')){id=prompt('Weka ID ya '+current.name+' (siyo email):');
-if(!id)return;if(id.includes('@'))return alert('Hiyo ni email');
+if(!id){id=prompt('Weka jina la TalkSaap la '+current.name+', mfano chekavibe:');
+if(!id)return;
 localStorage.setItem('peer_'+current.name,id.trim())}
 $('friendId').value=id;callById(type)}
+function changeName(){localStorage.removeItem('myName');location.reload()}
 function clearIds(){Object.keys(localStorage).filter(k=>k.startsWith('peer_'))
-.forEach(k=>localStorage.removeItem(k));alert('ID zimefutwa')}
+.forEach(k=>localStorage.removeItem(k));alert('Majina yamefutwa')}
 function toggleMute(){if(!localStream)return;isMuted=!isMuted;
 localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted);
 $('muteBtn').textContent=isMuted?'🔇':'🎤'}
@@ -253,6 +265,6 @@ if(localStream)localStream.getTracks().forEach(t=>t.stop());
 $('localVideo').classList.remove('connected');$('callModal').style.display='none';
 $('remoteVideo').srcObject=null;$('remoteAudio').srcObject=null;$('localVideo').srcObject=null;
 currentCall=null;localStream=null}
-function copyMyId(){navigator.clipboard.writeText($('myPeerId').textContent);alert('ID ime-copyiwa 📋')}
+function copyMyId(){navigator.clipboard.writeText(myName);alert('Jina lime-copyiwa 📋')}
 </script>
 </body></html>
