@@ -48,12 +48,15 @@ header h1{color:#00a884;font-size:22px}
 .setting{display:flex;justify-content:space-between;align-items:center;padding:17px 15px;border-bottom:1px solid #202c33}
 .switch{width:48px;height:27px;accent-color:#00a884}
 .input{flex:1;padding:12px;border-radius:10px;border:0;background:#202c33;color:#fff;min-width:0}
-.modal{display:none;position:fixed;inset:0;background:#0b141a;z-index:10;text-align:center;padding-top:25px}
-#remoteVideo{width:100%;height:55vh;background:#000;object-fit:cover}
-#localVideo{width:110px;height:150px;object-fit:cover;position:absolute;right:15px;top:15px;border-radius:10px;background:#202c33}
-.call-actions{margin-top:35px;display:flex;justify-content:center;gap:28px}
+.modal{display:none;position:fixed;inset:0;background:#000;z-index:10;text-align:center}
+#remoteVideo{position:absolute;inset:0;width:100%;height:100dvh;background:#000;object-fit:cover}
+#localVideo{position:absolute;inset:0;width:100%;height:100dvh;object-fit:cover;background:#000;z-index:2;transition:all .3s}
+#localVideo.connected{inset:auto;right:15px;top:15px;width:110px;height:150px;border-radius:12px;border:2px solid #fff}
+.call-info{position:absolute;left:0;right:0;bottom:0;z-index:3;background:rgba(11,20,26,.85);padding:18px 10px 28px}
+.call-actions{margin-top:20px;display:flex;justify-content:center;gap:28px}
 .call-actions button{width:62px;height:62px;border-radius:50%;border:0;font-size:25px;cursor:pointer}
 .end{background:#ea0038;color:#fff}.mute{background:#202c33;color:#fff}
+.sound-btn{margin-top:10px;padding:9px 16px;border:0;border-radius:20px;background:#00a884;color:#fff;font-weight:bold;cursor:pointer}
 </style>
 </head>
 <body>
@@ -96,11 +99,12 @@ header h1{color:#00a884;font-size:22px}
 <div class="small">Mtumie mwenzako hii ID, naye akutumie yake</div></div>
 <button class="icon-btn" onclick="copyMyId()">📋</button>
 </div>
-<div class="item"><input class="input" id="friendId" placeholder="Weka ID ya mwenzako hapa"></div>
+<div class="item"><input class="input" id="friendId" placeholder="Weka ID ya mwenzako hapa, siyo email"></div>
 <div class="item" style="gap:12px">
 <button class="round" onclick="callById('voice')">📞</button><span>Voice Call</span>
 <button class="round" onclick="callById('video')">📹</button><span>Video Call</span>
 </div>
+<div class="item" onclick="clearSavedIds()"><div class="info"><div class="name">🗑️ Futa ID zilizohifadhiwa</div><div class="small">Kama uliweka email kimakosa</div></div></div>
 <div class="section">Simu za hivi karibuni</div>
 <div id="callList"></div>
 </section>
@@ -150,12 +154,15 @@ header h1{color:#00a884;font-size:22px}
 <video id="remoteVideo" autoplay playsinline></video>
 <video id="localVideo" autoplay muted playsinline></video>
 <audio id="remoteAudio" autoplay></audio>
-<h2 id="callName" style="margin-top:18px"></h2>
+<div class="call-info">
+<h2 id="callName"></h2>
 <p class="small" id="callType"></p>
+<button class="sound-btn" onclick="enableSound()">🔊 Washa Sauti</button>
 <div class="call-actions">
 <button class="mute" id="muteBtn" onclick="toggleMute()">🎤</button>
 <button class="end" onclick="endCall()">📞</button>
 <button class="mute" onclick="toggleSpeaker()">🔊</button>
+</div>
 </div>
 </div>
 
@@ -231,106 +238,4 @@ r.readAsDataURL(file);
 function addStatus(e){
 let file=e.target.files[0];if(!file)return;
 let r=new FileReader();
-r.onload=()=>{$('myStatus').innerHTML=`<img src="${r.result}">`;alert('Status imewekwa ✅')};
-r.readAsDataURL(file);
-}
-function createGroup(){
-let name=prompt('Jina la group:');if(!name)return;
-chats.unshift({id:Date.now(),name,group:true,members:'Wewe, Kelvin, Juma',unread:0,messages:[{text:'Group limetengenezwa',time:now(),fromMe:true,status:'read'}]});
-render();alert('Group "'+name+'" limetengenezwa 👥');
-}
-function newChat(){
-let name=prompt('Jina la mtu:');if(!name)return;
-chats.unshift({id:Date.now(),name,group:false,unread:0,messages:[{text:'Habari 👋',time:now(),fromMe:false}]});render();
-}
-function addEmoji(){$('input').value+='😊';$('input').focus();$('sendBtn').textContent='➤'}
-$('input').addEventListener('input',()=>$('sendBtn').textContent=$('input').value.trim()?'➤':'🎤');
-$('search').addEventListener('input',render);
-render();
-
-/* ===== VOICE + VIDEO CALL ===== */
-let peer=null,currentCall=null,localStream=null,isMuted=false;
-try{peer=new Peer()}catch(e){console.log('PeerJS haikuload')}
-
-if(peer){
-peer.on('open',id=>$('myPeerId').textContent=id);
-peer.on('error',e=>alert('Hitilafu ya simu: '+e.type));
-peer.on('call',async call=>{
-if(!confirm('Simu inakuja. Unapokea?'))return;
-try{
-localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-$('localVideo').srcObject=localStream;
-$('callModal').style.display='block';
-$('callName').textContent='Simu inaendelea';
-$('callType').textContent='Inaunganisha...';
-call.answer(localStream);
-setupCall(call);
-}catch(e){alert('Ruhusu mic na kamera kwanza')}
-});
-}else{
-$('myPeerId').textContent='Hakuna mtandao wa simu';
-}
-
-async function callById(type){
-if(!peer)return alert('Simu haipatikani, angalia mtandao');
-let id=$('friendId').value.trim();
-if(!id)return alert('Weka ID ya mwenzako kwanza');
-try{
-localStream=await navigator.mediaDevices.getUserMedia({video:type==='video',audio:true});
-$('localVideo').srcObject=localStream;
-$('callModal').style.display='block';
-$('callName').textContent=id;
-$('callType').textContent=type==='video'?'Video call inapiga...':'Voice call inapiga...';
-calls.unshift({name:id,type:type==='video'?'📹 Video call':'📞 Voice call',time:'Sasa hivi'});render();
-setupCall(peer.call(id,localStream));
-}catch(e){alert('Ruhusu mic na kamera kwanza')}
-}
-
-function setupCall(call){
-currentCall=call;
-call.on('stream',remoteStream=>{
-$('callType').textContent='Mmeunganishwa ✅';
-$('remoteVideo').srcObject=remoteStream;
-$('remoteAudio').srcObject=remoteStream;
-$('remoteVideo').play().catch(()=>{});
-$('remoteAudio').play().catch(()=>{});
-});
-call.on('close',endCall);
-call.on('error',()=>alert('Simu imekatika'));
-}
-
-function startCall(type){
-let savedId=localStorage.getItem('peer_'+current.name);
-if(!savedId){
-savedId=prompt('Weka ID ya '+current.name+' ya TalkSaap:');
-if(!savedId)return;
-localStorage.setItem('peer_'+current.name,savedId.trim());
-}
-$('friendId').value=savedId;
-callById(type);
-}
-function toggleMute(){
-if(!localStream)return;
-isMuted=!isMuted;
-localStream.getAudioTracks().forEach(t=>t.enabled=!isMuted);
-$('muteBtn').textContent=isMuted?'🔇':'🎤';
-}
-function toggleSpeaker(){
-$('remoteAudio').muted=!$('remoteAudio').muted;
-$('remoteVideo').muted=$('remoteAudio').muted;
-alert($('remoteAudio').muted?'Spika imezimwa 🔇':'Spika imewashwa 🔊');
-}
-function endCall(){
-if(currentCall)currentCall.close();
-if(localStream)localStream.getTracks().forEach(t=>t.stop());
-$('callModal').style.display='none';
-$('remoteVideo').srcObject=null;$('remoteAudio').srcObject=null;$('localVideo').srcObject=null;
-currentCall=null;localStream=null;
-}
-function copyMyId(){
-navigator.clipboard.writeText($('myPeerId').textContent);
-alert('ID ime-copyiwa 📋');
-}
-</script>
-</body>
-</html>
+r.onload=()=>{$('myStatus').inner
